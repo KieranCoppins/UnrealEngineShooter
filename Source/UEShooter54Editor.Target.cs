@@ -12,5 +12,6 @@ public class UEShooter54EditorTarget : TargetRules
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_4;
 		ExtraModuleNames.Add("UEShooter54");
 		ExtraModuleNames.Add("PlayerModule");
+		ExtraModuleNames.Add("WeaponsModule");
 	}
 }
