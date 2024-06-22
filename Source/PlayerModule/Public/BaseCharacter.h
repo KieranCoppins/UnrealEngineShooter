@@ -5,11 +5,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
+
+#include "WeaponBase.h"
+
 #include "BaseCharacter.generated.h"
 
-class USpringArmComponent;
-class UCameraComponent;
-class UInputMappingContext;
 class UInputAction;
 struct FInputActionValue;
 
@@ -22,16 +22,16 @@ class ABaseCharacter : public ACharacter
 	// Components
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
-	USpringArmComponent* CameraBoom;
+	class USpringArmComponent* CameraBoom;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
-	UCameraComponent* FollowCamera;
+	class UCameraComponent* FollowCamera;
 	
 	//////////////////////////////////////////////////////////////////////////
 	// Input
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputMappingContext* DefaultMappingContext;
+	class UInputMappingContext* DefaultMappingContext;
 
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
@@ -51,6 +51,12 @@ class ABaseCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* ShootAction;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipPrimaryAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* EquipSecondaryAction;
+
 	//////////////////////////////////////////////////////////////////////////
 	// State Data
 
@@ -62,7 +68,13 @@ class ABaseCharacter : public ACharacter
 
 public:
 	ABaseCharacter();
+
+	UFUNCTION(BlueprintCallable)
+	void PickUpWeapon(AWeaponBase* const Weapon);
 	
+	UFUNCTION(BlueprintCallable)
+	void SwapWeapon();
+
 
 protected:
 	void Move(const FInputActionValue& Value);
@@ -70,23 +82,38 @@ protected:
 
 	void Aim(const FInputActionValue& Value);
 	void Shoot(const FInputActionValue& Value);
-			
 
-protected:
+	void EquipPrimary(const FInputActionValue& Value);
+	void EquipSecondary(const FInputActionValue& Value);
+
 	// APawn interface
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 	// To add mapping context
 	virtual void BeginPlay();
 
+	void EquipWeapon(AWeaponBase& Weapon);
+	void HolsterWeapon(AWeaponBase& Weapon);
+	void DropWeapon(AWeaponBase& Weapon);
+
+	void AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName);
+
 public:
+	static const FName PrimaryWeaponSocket;
+	static const FName SecondaryWeaponSocket;
+	static const FName EquippedWeaponSocket;
+
 	//////////////////////////////////////////////////////////////////////////
 	// Getters
 
-	FORCEINLINE bool IsInCombat() const { return bInCombat; }
-	FORCEINLINE bool IsAiming() const { return bIsAiming; }
+	FORCEINLINE const bool IsInCombat() const { return bInCombat; }
+	FORCEINLINE const bool IsAiming() const { return bIsAiming; }
 
-	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	FORCEINLINE const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
+	FORCEINLINE const class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+	AWeaponBase* TryGetWeaponInSocket(const FName& SocketName) const;
+	const FName& GetSocketNameForWeapon(const AWeaponBase& Weapon) const;
+
 };
 

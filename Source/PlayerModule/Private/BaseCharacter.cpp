@@ -10,6 +10,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Engine/SkeletalMeshSocket.h"
 
 //////////////////////////////////////////////////////////////////////////
 // ABaseCharacter
@@ -42,9 +43,126 @@ ABaseCharacter::ABaseCharacter()
 	FollowCamera->bUsePawnControlRotation = false;
 }
 
+void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon)
+{
+	if (Weapon == nullptr)
+	{
+		return;
+	}
+
+	// Check weapon slot
+	if (AWeaponBase* const CurrentWeapon = TryGetWeaponInSocket(GetSocketNameForWeapon(*Weapon)))
+	{
+		DropWeapon(*CurrentWeapon);
+	}
+
+	// Check our equipped weapon
+	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	{
+		if (HeldWeapon->WeaponData.Slot == Weapon->WeaponData.Slot)
+		{
+			GetMesh()->UnlinkAnimClassLayers(HeldWeapon->WeaponData.AnimBlueprint);
+			DropWeapon(*HeldWeapon);
+		}
+		else {
+			HolsterWeapon(*HeldWeapon);
+		}
+	}
+
+	Weapon->GetMesh()->SetPhysicsAsset(Weapon->WeaponData.EquippedPhysicsAsset, true);
+	EquipWeapon(*Weapon);
+}
+
+void ABaseCharacter::SwapWeapon()
+{
+	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	{
+		HolsterWeapon(*HeldWeapon);
+		if (HeldWeapon->WeaponData.Slot == EWeaponSlot::PRIMARY)
+		{
+			if (AWeaponBase* const SecondaryWeapon = TryGetWeaponInSocket(SecondaryWeaponSocket))
+			{
+				EquipWeapon(*SecondaryWeapon);
+			}
+		}
+		else {
+			if (AWeaponBase* const PrimaryWeapon = TryGetWeaponInSocket(PrimaryWeaponSocket))
+			{
+				EquipWeapon(*PrimaryWeapon);
+			}
+		}
+	}
+}
+
 void ABaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+}
+
+void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon)
+{
+	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	{
+		HolsterWeapon(*HeldWeapon);
+	}
+
+	Weapon.GetMesh()->SetSimulatePhysics(false);
+	GetMesh()->LinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
+	AttachWeaponToSocket(Weapon, EquippedWeaponSocket);
+}
+
+void ABaseCharacter::HolsterWeapon(AWeaponBase& Weapon)
+{
+	Weapon.GetMesh()->SetSimulatePhysics(true);
+	GetMesh()->UnlinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
+	AttachWeaponToSocket(Weapon, GetSocketNameForWeapon(Weapon));
+}
+
+void ABaseCharacter::DropWeapon(AWeaponBase& Weapon)
+{
+	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	Weapon.GetMesh()->SetPhysicsAsset(Weapon.WeaponData.NormalPhysicsAsset, true);
+	Weapon.GetMesh()->SetSimulatePhysics(true);
+}
+
+void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName)
+{
+	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	Weapon.AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
+}
+
+AWeaponBase* ABaseCharacter::TryGetWeaponInSocket(const FName& SocketName) const
+{
+	TArray<AActor*> AttachedActors;
+	GetAttachedActors(AttachedActors, true);
+
+	for (AActor* AttachedActor : AttachedActors)
+	{
+		if(AttachedActor->GetAttachParentSocketName() == SocketName)
+		{
+			if (AWeaponBase* Weapon = Cast<AWeaponBase>(AttachedActor))
+			{
+				return Weapon;
+			}
+		}
+	}
+	return nullptr;
+}
+
+const FName& ABaseCharacter::GetSocketNameForWeapon(const AWeaponBase& Weapon) const
+{
+	if (Weapon.WeaponData.Slot == EWeaponSlot::PRIMARY)
+	{
+		return PrimaryWeaponSocket;
+	}
+	else if (Weapon.WeaponData.Slot == EWeaponSlot::SECONDARY)
+	{
+		return SecondaryWeaponSocket;
+	}
+	else
+	{
+		return EquippedWeaponSocket;
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -79,6 +197,10 @@ void ABaseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 
 		// Shooting
 		EnhancedInputComponent->BindAction(ShootAction, ETriggerEvent::Triggered, this, &ABaseCharacter::Shoot);
+
+		// Weapon Swapping
+		EnhancedInputComponent->BindAction(EquipPrimaryAction, ETriggerEvent::Triggered, this, &ABaseCharacter::EquipPrimary);
+		EnhancedInputComponent->BindAction(EquipSecondaryAction, ETriggerEvent::Triggered, this, &ABaseCharacter::EquipSecondary);
 	}
 }
 
@@ -119,3 +241,43 @@ void ABaseCharacter::Aim(const FInputActionValue& Value)
 void ABaseCharacter::Shoot(const FInputActionValue& Value)
 {
 }
+
+void ABaseCharacter::EquipPrimary(const FInputActionValue& Value)
+{
+	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	{
+		HolsterWeapon(*HeldWeapon);
+
+		if (HeldWeapon->WeaponData.Slot == EWeaponSlot::PRIMARY)
+		{
+			return;
+		}
+	}
+
+	if (AWeaponBase* const PrimaryWeapon = TryGetWeaponInSocket(PrimaryWeaponSocket))
+	{
+		EquipWeapon(*PrimaryWeapon);
+	}
+}
+
+void ABaseCharacter::EquipSecondary(const FInputActionValue& Value)
+{
+	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	{
+		HolsterWeapon(*HeldWeapon);
+
+		if (HeldWeapon->WeaponData.Slot == EWeaponSlot::SECONDARY)
+		{
+			return;
+		}
+	}
+
+	if (AWeaponBase* const SecondaryWeapon = TryGetWeaponInSocket(SecondaryWeaponSocket))
+	{
+		EquipWeapon(*SecondaryWeapon);
+	}
+}
+
+const FName ABaseCharacter::PrimaryWeaponSocket = "PRIMARY_SLOT";
+const FName ABaseCharacter::SecondaryWeaponSocket = "SECONDARY_SLOT";
+const FName ABaseCharacter::EquippedWeaponSocket = "EQUIP_SLOT";

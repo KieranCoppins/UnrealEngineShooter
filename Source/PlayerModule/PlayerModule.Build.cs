@@ -13,7 +13,8 @@ public class PlayerModule : ModuleRules
             "CoreUObject",
             "Engine",
             "InputCore",
-            "EnhancedInput"
+            "EnhancedInput",
+            "WeaponsModule"
             });
     }
 }
