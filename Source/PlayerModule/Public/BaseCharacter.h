@@ -66,15 +66,17 @@ class ABaseCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "State Data", meta = (AllowPrivateAccess = "true"))
 	bool bIsAiming = false;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Animation")
+	TSubclassOf<UAnimInstance> UnarmedAnimBlueprint;
+
 public:
 	ABaseCharacter();
 
 	UFUNCTION(BlueprintCallable)
-	void PickUpWeapon(AWeaponBase* const Weapon);
+	void PickUpWeapon(AWeaponBase* const Weapon) const;
 	
 	UFUNCTION(BlueprintCallable)
-	void SwapWeapon();
-
+	void SwapWeapon() const;
 
 protected:
 	void Move(const FInputActionValue& Value);
@@ -92,11 +94,18 @@ protected:
 	// To add mapping context
 	virtual void BeginPlay();
 
-	void EquipWeapon(AWeaponBase& Weapon);
-	void HolsterWeapon(AWeaponBase& Weapon);
-	void DropWeapon(AWeaponBase& Weapon);
+	void EquipWeapon(AWeaponBase& Weapon) const;
+	void HolsterWeapon(AWeaponBase& Weapon) const;
+	void DropWeapon(AWeaponBase& Weapon) const;
 
-	void AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName);
+	void AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName) const;
+
+private:
+	UFUNCTION()
+	void TakeAnyDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser);
+
+	UFUNCTION()
+	void TakePointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser);
 
 public:
 	static const FName PrimaryWeaponSocket;

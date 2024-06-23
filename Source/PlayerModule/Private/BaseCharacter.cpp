@@ -11,6 +11,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "Engine/SkeletalMeshSocket.h"
+#include "Engine/DamageEvents.h"
+#include "CollisionChannels.h"
 
 //////////////////////////////////////////////////////////////////////////
 // ABaseCharacter
@@ -43,7 +45,7 @@ ABaseCharacter::ABaseCharacter()
 	FollowCamera->bUsePawnControlRotation = false;
 }
 
-void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon)
+void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 {
 	if (Weapon == nullptr)
 	{
@@ -73,7 +75,7 @@ void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon)
 	EquipWeapon(*Weapon);
 }
 
-void ABaseCharacter::SwapWeapon()
+void ABaseCharacter::SwapWeapon() const
 {
 	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
 	{
@@ -97,9 +99,13 @@ void ABaseCharacter::SwapWeapon()
 void ABaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// Setup delegates
+	OnTakeAnyDamage.AddDynamic(this, &ABaseCharacter::TakeAnyDamage);
+	OnTakePointDamage.AddDynamic(this, &ABaseCharacter::TakePointDamage);
 }
 
-void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon)
+void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
 {
 	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
 	{
@@ -107,28 +113,42 @@ void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon)
 	}
 
 	Weapon.GetMesh()->SetSimulatePhysics(false);
+	GetMesh()->UnlinkAnimClassLayers(UnarmedAnimBlueprint);
 	GetMesh()->LinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
 	AttachWeaponToSocket(Weapon, EquippedWeaponSocket);
 }
 
-void ABaseCharacter::HolsterWeapon(AWeaponBase& Weapon)
+void ABaseCharacter::HolsterWeapon(AWeaponBase& Weapon) const
 {
 	Weapon.GetMesh()->SetSimulatePhysics(true);
 	GetMesh()->UnlinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
+	GetMesh()->LinkAnimClassLayers(UnarmedAnimBlueprint);
 	AttachWeaponToSocket(Weapon, GetSocketNameForWeapon(Weapon));
 }
 
-void ABaseCharacter::DropWeapon(AWeaponBase& Weapon)
+void ABaseCharacter::DropWeapon(AWeaponBase& Weapon) const
 {
 	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	Weapon.GetMesh()->SetPhysicsAsset(Weapon.WeaponData.NormalPhysicsAsset, true);
 	Weapon.GetMesh()->SetSimulatePhysics(true);
 }
 
-void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName)
+void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName) const
 {
 	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	Weapon.AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
+}
+
+void ABaseCharacter::TakeAnyDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser)
+{
+	// Apply generic damage to ourselves
+	UE_LOG(LogTemp, Display, TEXT("Took %f generic damage"), Damage);
+}
+
+void ABaseCharacter::TakePointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser)
+{
+	// Check where on our skeleton we were hit and apply damage accordingly
+	UE_LOG(LogTemp, Display, TEXT("Took %f damage to %s"), Damage, *BoneName.ToString());
 }
 
 AWeaponBase* ABaseCharacter::TryGetWeaponInSocket(const FName& SocketName) const
@@ -240,6 +260,40 @@ void ABaseCharacter::Aim(const FInputActionValue& Value)
 
 void ABaseCharacter::Shoot(const FInputActionValue& Value)
 {
+	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	{
+		if (APlayerController* const OwningController = Cast<APlayerController>(GetController()))
+		{
+			if (FollowCamera)
+			{
+				FVector HitLocation = FollowCamera->GetComponentLocation() + FollowCamera->GetForwardVector() * HeldWeapon->WeaponData.Range;
+
+				FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
+				Params.AddIgnoredActor(this);
+				TArray<AActor*> AttachedActors;
+				GetAttachedActors(AttachedActors, true);
+				for (AActor* AttachedActor : AttachedActors)
+				{
+					Params.AddIgnoredActor(AttachedActor);
+				}
+
+				DrawDebugLine(GetWorld(), FollowCamera->GetComponentLocation(), HitLocation, FColor::Red, false, 3.f);
+
+				FHitResult Hit;
+				if (GetWorld()->LineTraceSingleByChannel(
+					Hit,
+					FollowCamera->GetComponentLocation(),
+					HitLocation,
+					ECC_Bullet,
+					Params))
+				{
+					DrawDebugBox(GetWorld(), Hit.ImpactPoint, FVector(5.f), FColor::Blue, false, 3.f);
+					HitLocation = Hit.ImpactPoint + (FollowCamera->GetForwardVector() * 100);
+				}
+				HeldWeapon->Fire(HitLocation);
+			}
+		}
+	}
 }
 
 void ABaseCharacter::EquipPrimary(const FInputActionValue& Value)

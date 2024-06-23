@@ -14,7 +14,8 @@ public class PlayerModule : ModuleRules
             "Engine",
             "InputCore",
             "EnhancedInput",
-            "WeaponsModule"
+            "WeaponsModule",
+            "UtilitiesModule"
             });
     }
 }

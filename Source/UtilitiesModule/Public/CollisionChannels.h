@@ -1,0 +1,1 @@
+#define ECC_Bullet ECC_GameTraceChannel1

@@ -15,13 +15,13 @@ public:
 	virtual void BeginPlay() override;
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
-	virtual void Fire() { };
+	virtual void Fire(const FVector TargetLocation);
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	virtual void Reload() { };
 
 	UFUNCTION(BlueprintCallable, Category = "Components")
-	USkeletalMeshComponent* GetMesh() { return Mesh; }
+	USkeletalMeshComponent* GetMesh() const { return Mesh; }
 
 	UPROPERTY(BlueprintReadOnly, Category = "Weapon")
 	FWeaponData WeaponData;
@@ -32,10 +32,15 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	class UDataTable* WeaponDataTable;
 
+	FVector GetMuzzleLocation() const;
+
 protected:
 	uint8 CurrentAmmo = 0;
 
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class USkeletalMeshComponent* Mesh;
+
+public:
+	static const FName MuzzleSocket;
 };

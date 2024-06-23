@@ -13,5 +13,6 @@ public class UEShooter54Target : TargetRules
 		ExtraModuleNames.Add("UEShooter54");
 		ExtraModuleNames.Add("PlayerModule");
 		ExtraModuleNames.Add("WeaponsModule");
+		ExtraModuleNames.Add("UtiltiesModule");
 	}
 }

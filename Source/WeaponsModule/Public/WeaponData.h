@@ -28,6 +28,9 @@ public:
     float RateOfFire = 0.0f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
+    float Range = 10000.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
     uint8 ClipSize = 10;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
