@@ -94,6 +94,8 @@ protected:
 	// To add mapping context
 	virtual void BeginPlay();
 
+	virtual void Tick(float DeltaTime) override;
+
 	void EquipWeapon(AWeaponBase& Weapon) const;
 	void HolsterWeapon(AWeaponBase& Weapon) const;
 	void DropWeapon(AWeaponBase& Weapon) const;

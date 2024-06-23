@@ -105,6 +105,28 @@ void ABaseCharacter::BeginPlay()
 	OnTakePointDamage.AddDynamic(this, &ABaseCharacter::TakePointDamage);
 }
 
+void ABaseCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	{
+		if (APlayerController* const OwningController = Cast<APlayerController>(GetController()))
+		{
+			int32 ViewportX, ViewportY;
+			OwningController->GetViewportSize(ViewportX, ViewportY);
+			FVector2D ViewportCenter(ViewportX / 2, ViewportY / 2);
+			FVector2D AimScreenSpace = ViewportCenter + HeldWeapon->GetRecoilOffset();
+			FVector WorldLocation, WorldDirection;
+			OwningController->DeprojectScreenPositionToWorld(AimScreenSpace.X, AimScreenSpace.Y, WorldLocation, WorldDirection);
+
+			DrawDebugBox(GetWorld(), WorldLocation, FVector(.1f), FColor::Green);
+		}
+
+	}
+
+}
+
 void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
 {
 	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
@@ -266,7 +288,15 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 		{
 			if (FollowCamera)
 			{
-				FVector HitLocation = FollowCamera->GetComponentLocation() + FollowCamera->GetForwardVector() * HeldWeapon->WeaponData.Range;
+				// Get center of viewport
+				int32 ViewportX, ViewportY;
+				OwningController->GetViewportSize(ViewportX, ViewportY);
+				FVector2D ViewportCenter(ViewportX / 2, ViewportY / 2);
+				FVector2D AimScreenSpace = ViewportCenter + HeldWeapon->GetRecoilOffset();
+				FVector WorldLocation, WorldDirection;
+				OwningController->DeprojectScreenPositionToWorld(AimScreenSpace.X, AimScreenSpace.Y, WorldLocation, WorldDirection);
+
+				FVector HitLocation = WorldLocation + WorldDirection * HeldWeapon->WeaponData.Range;
 
 				FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
 				Params.AddIgnoredActor(this);
@@ -277,8 +307,6 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 					Params.AddIgnoredActor(AttachedActor);
 				}
 
-				DrawDebugLine(GetWorld(), FollowCamera->GetComponentLocation(), HitLocation, FColor::Red, false, 3.f);
-
 				FHitResult Hit;
 				if (GetWorld()->LineTraceSingleByChannel(
 					Hit,
@@ -287,7 +315,6 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 					ECC_Bullet,
 					Params))
 				{
-					DrawDebugBox(GetWorld(), Hit.ImpactPoint, FVector(5.f), FColor::Blue, false, 3.f);
 					HitLocation = Hit.ImpactPoint + (FollowCamera->GetForwardVector() * 100);
 				}
 				HeldWeapon->Fire(HitLocation);

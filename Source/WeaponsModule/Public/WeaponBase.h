@@ -14,6 +14,8 @@ public:
 
 	virtual void BeginPlay() override;
 
+	virtual void Tick(float DeltaTime) override;
+
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	virtual void Fire(const FVector TargetLocation);
 
@@ -34,8 +36,12 @@ public:
 
 	FVector GetMuzzleLocation() const;
 
+	FORCEINLINE FVector2D GetRecoilOffset() const { return RecoilOffset; }
+
 protected:
 	uint8 CurrentAmmo = 0;
+
+	FVector2D RecoilOffset = FVector2D::ZeroVector;
 
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Components")

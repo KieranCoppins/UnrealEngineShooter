@@ -11,6 +11,9 @@ AWeaponBase::AWeaponBase()
 	Mesh->SetCollisionProfileName(TEXT("PhysicsActor"));
 	Mesh->SetCollisionResponseToChannel(ECollisionChannel::ECC_Pawn, ECollisionResponse::ECR_Ignore);
 	Mesh->SetCollisionResponseToChannel(ECollisionChannel::ECC_Camera, ECollisionResponse::ECR_Ignore);
+
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = true;
 }
 
 void AWeaponBase::BeginPlay()
@@ -28,14 +31,22 @@ void AWeaponBase::BeginPlay()
 	}
 }
 
+void AWeaponBase::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// Bring recoil to center
+	RecoilOffset = FMath::Vector2DInterpTo(RecoilOffset, FVector2D::ZeroVector, DeltaTime, WeaponData.RecoveryRate);
+}
+
 void AWeaponBase::Fire(const FVector TargetLocation)
 {
 	if (CurrentAmmo > 0)
 	{
+		// Adjust ammo
 		--CurrentAmmo;
 
-		DrawDebugLine(GetWorld(), GetMuzzleLocation(), TargetLocation, FColor::Magenta, false, 10.f);
-
+		// Fire bullet and deal damage
 		FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
 		Params.AddIgnoredActor(this);
 		Params.AddIgnoredActor(GetAttachParentActor());
@@ -60,7 +71,14 @@ void AWeaponBase::Fire(const FVector TargetLocation)
 				FPointDamageEvent DamageEvent(WeaponData.Damage, Hit, -Dir, UDamageType::StaticClass());
 				HitActor->TakeDamage(WeaponData.Damage, DamageEvent, GetInstigatorController(), this);
 			}
-		}	
+		}
+
+		// Add recoil
+		RecoilOffset += rand() % 2 ? FVector2D(WeaponData.BulletRecoil, -WeaponData.BulletRecoil) : FVector2D(-WeaponData.BulletRecoil, -WeaponData.BulletRecoil);
+		if (RecoilOffset.Size() > WeaponData.MaxSpread)
+		{
+			RecoilOffset = RecoilOffset.GetSafeNormal() * WeaponData.MaxSpread;
+		}
 	}
 }
 

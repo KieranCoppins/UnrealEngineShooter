@@ -29,13 +29,7 @@ public:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
     float Range = 10000.0f;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
-    uint8 ClipSize = 10;
-
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
-    uint8 MaxAmmo = 100;
-
+    
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
     float ReloadTime = 1.0f;
 
@@ -44,6 +38,21 @@ public:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
     EWeaponSlot Slot = EWeaponSlot::PRIMARY;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats | Ammo")
+    uint8 ClipSize = 10;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats | Ammo")
+    uint8 MaxAmmo = 100;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats | Recoil")
+    float BulletRecoil = 1.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats | Recoil")
+    float MaxSpread = 10.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats | Recoil")
+    float RecoveryRate = 1.0f;
 
     ////////////////////////////////////////////////////////////////////////////
     // Visuals
