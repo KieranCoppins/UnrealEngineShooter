@@ -12,7 +12,8 @@ public class WeaponsModule : ModuleRules
             "Core",
             "CoreUObject",
             "Engine",
-            "UtilitiesModule"
+            "UtilitiesModule",
+            "UMG"
             });
     }
 }

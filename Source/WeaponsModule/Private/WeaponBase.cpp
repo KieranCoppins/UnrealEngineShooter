@@ -49,7 +49,14 @@ void AWeaponBase::Fire(const FVector TargetLocation)
 		// Fire bullet and deal damage
 		FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
 		Params.AddIgnoredActor(this);
-		Params.AddIgnoredActor(GetAttachParentActor());
+
+		AActor* ParentActor = GetAttachParentActor();
+		Params.AddIgnoredActor(ParentActor);
+
+		if (APawn* const ParentPawn = Cast<APawn>(ParentActor))
+		{
+			ParentPawn->AddControllerPitchInput(-WeaponData.Kick);
+		}
 
 		FHitResult Hit;
 		if (GetWorld()->LineTraceSingleByChannel(
@@ -63,8 +70,6 @@ void AWeaponBase::Fire(const FVector TargetLocation)
 
 			if (AActor* const HitActor = Hit.GetActor())
 			{
-				UE_LOG(LogTemp, Display, TEXT("HitActor: %s"), *HitActor->GetName());
-
 				FVector Dir = (Hit.ImpactPoint - GetMuzzleLocation()).GetSafeNormal();
 
 				// Using Unreal's built-in damage system

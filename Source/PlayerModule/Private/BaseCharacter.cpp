@@ -53,13 +53,13 @@ void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 	}
 
 	// Check weapon slot
-	if (AWeaponBase* const CurrentWeapon = TryGetWeaponInSocket(GetSocketNameForWeapon(*Weapon)))
+	if (AWeaponBase* const CurrentWeapon = GetWeaponInSocket(GetSocketNameForWeapon(*Weapon)))
 	{
 		DropWeapon(*CurrentWeapon);
 	}
 
 	// Check our equipped weapon
-	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
 		if (HeldWeapon->WeaponData.Slot == Weapon->WeaponData.Slot)
 		{
@@ -77,23 +77,34 @@ void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 
 void ABaseCharacter::SwapWeapon() const
 {
-	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
 		HolsterWeapon(*HeldWeapon);
 		if (HeldWeapon->WeaponData.Slot == EWeaponSlot::PRIMARY)
 		{
-			if (AWeaponBase* const SecondaryWeapon = TryGetWeaponInSocket(SecondaryWeaponSocket))
+			if (AWeaponBase* const SecondaryWeapon = GetWeaponInSocket(SecondaryWeaponSocket))
 			{
 				EquipWeapon(*SecondaryWeapon);
 			}
 		}
 		else {
-			if (AWeaponBase* const PrimaryWeapon = TryGetWeaponInSocket(PrimaryWeaponSocket))
+			if (AWeaponBase* const PrimaryWeapon = GetWeaponInSocket(PrimaryWeaponSocket))
 			{
 				EquipWeapon(*PrimaryWeapon);
 			}
 		}
 	}
+}
+
+bool ABaseCharacter::TryGetWeaponInSocket(AWeaponBase*& OutWeapon, const FName SocketName) const
+{
+	AWeaponBase* Weapon = GetWeaponInSocket(SocketName);	
+	if (Weapon)
+	{
+		OutWeapon = Weapon;
+		return true;
+	}
+	return false;
 }
 
 void ABaseCharacter::BeginPlay()
@@ -108,36 +119,21 @@ void ABaseCharacter::BeginPlay()
 void ABaseCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
-	{
-		if (APlayerController* const OwningController = Cast<APlayerController>(GetController()))
-		{
-			int32 ViewportX, ViewportY;
-			OwningController->GetViewportSize(ViewportX, ViewportY);
-			FVector2D ViewportCenter(ViewportX / 2, ViewportY / 2);
-			FVector2D AimScreenSpace = ViewportCenter + HeldWeapon->GetRecoilOffset();
-			FVector WorldLocation, WorldDirection;
-			OwningController->DeprojectScreenPositionToWorld(AimScreenSpace.X, AimScreenSpace.Y, WorldLocation, WorldDirection);
-
-			DrawDebugBox(GetWorld(), WorldLocation, FVector(.1f), FColor::Green);
-		}
-
-	}
-
 }
 
 void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
 {
-	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
 		HolsterWeapon(*HeldWeapon);
 	}
 
+
 	Weapon.GetMesh()->SetSimulatePhysics(false);
-	GetMesh()->UnlinkAnimClassLayers(UnarmedAnimBlueprint);
 	GetMesh()->LinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
+	GetMesh()->UnlinkAnimClassLayers(UnarmedAnimBlueprint);
 	AttachWeaponToSocket(Weapon, EquippedWeaponSocket);
+	OnWeaponEquip.Broadcast(&Weapon);
 }
 
 void ABaseCharacter::HolsterWeapon(AWeaponBase& Weapon) const
@@ -146,13 +142,17 @@ void ABaseCharacter::HolsterWeapon(AWeaponBase& Weapon) const
 	GetMesh()->UnlinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
 	GetMesh()->LinkAnimClassLayers(UnarmedAnimBlueprint);
 	AttachWeaponToSocket(Weapon, GetSocketNameForWeapon(Weapon));
+	OnWeaponHoster.Broadcast(&Weapon);
 }
 
 void ABaseCharacter::DropWeapon(AWeaponBase& Weapon) const
 {
-	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-	Weapon.GetMesh()->SetPhysicsAsset(Weapon.WeaponData.NormalPhysicsAsset, true);
 	Weapon.GetMesh()->SetSimulatePhysics(true);
+	GetMesh()->UnlinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
+	GetMesh()->LinkAnimClassLayers(UnarmedAnimBlueprint);
+	Weapon.GetMesh()->SetPhysicsAsset(Weapon.WeaponData.NormalPhysicsAsset, true);
+	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	OnWeaponDrop.Broadcast(&Weapon);
 }
 
 void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName) const
@@ -173,7 +173,7 @@ void ABaseCharacter::TakePointDamage(AActor* DamagedActor, float Damage, AContro
 	UE_LOG(LogTemp, Display, TEXT("Took %f damage to %s"), Damage, *BoneName.ToString());
 }
 
-AWeaponBase* ABaseCharacter::TryGetWeaponInSocket(const FName& SocketName) const
+AWeaponBase* ABaseCharacter::GetWeaponInSocket(const FName& SocketName) const
 {
 	TArray<AActor*> AttachedActors;
 	GetAttachedActors(AttachedActors, true);
@@ -282,7 +282,7 @@ void ABaseCharacter::Aim(const FInputActionValue& Value)
 
 void ABaseCharacter::Shoot(const FInputActionValue& Value)
 {
-	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
 		if (APlayerController* const OwningController = Cast<APlayerController>(GetController()))
 		{
@@ -325,7 +325,7 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 
 void ABaseCharacter::EquipPrimary(const FInputActionValue& Value)
 {
-	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
 		HolsterWeapon(*HeldWeapon);
 
@@ -335,7 +335,7 @@ void ABaseCharacter::EquipPrimary(const FInputActionValue& Value)
 		}
 	}
 
-	if (AWeaponBase* const PrimaryWeapon = TryGetWeaponInSocket(PrimaryWeaponSocket))
+	if (AWeaponBase* const PrimaryWeapon = GetWeaponInSocket(PrimaryWeaponSocket))
 	{
 		EquipWeapon(*PrimaryWeapon);
 	}
@@ -343,7 +343,7 @@ void ABaseCharacter::EquipPrimary(const FInputActionValue& Value)
 
 void ABaseCharacter::EquipSecondary(const FInputActionValue& Value)
 {
-	if (AWeaponBase* const HeldWeapon = TryGetWeaponInSocket(EquippedWeaponSocket))
+	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
 		HolsterWeapon(*HeldWeapon);
 
@@ -353,7 +353,7 @@ void ABaseCharacter::EquipSecondary(const FInputActionValue& Value)
 		}
 	}
 
-	if (AWeaponBase* const SecondaryWeapon = TryGetWeaponInSocket(SecondaryWeaponSocket))
+	if (AWeaponBase* const SecondaryWeapon = GetWeaponInSocket(SecondaryWeaponSocket))
 	{
 		EquipWeapon(*SecondaryWeapon);
 	}

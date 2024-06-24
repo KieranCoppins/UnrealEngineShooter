@@ -10,6 +10,10 @@
 
 #include "BaseCharacter.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponEquipSignature, AWeaponBase* const, Weapon);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponHolsterSignature, AWeaponBase* const, Weapon);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponDropSignature, AWeaponBase* const, Weapon);
+
 class UInputAction;
 struct FInputActionValue;
 
@@ -78,6 +82,18 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SwapWeapon() const;
 
+	UFUNCTION(BlueprintCallable, BlueprintPure = false, meta = (ExpandBoolAsExecs = "ReturnValue"))
+	bool TryGetWeaponInSocket(AWeaponBase*& OutWeapon, FName SocketName) const;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnWeaponEquipSignature OnWeaponEquip;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnWeaponHolsterSignature OnWeaponHoster;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnWeaponDropSignature OnWeaponDrop;
+
 protected:
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
@@ -123,7 +139,7 @@ public:
 	FORCEINLINE const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	FORCEINLINE const class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
-	AWeaponBase* TryGetWeaponInSocket(const FName& SocketName) const;
+	AWeaponBase* GetWeaponInSocket(const FName& SocketName) const;
 	const FName& GetSocketNameForWeapon(const AWeaponBase& Weapon) const;
 
 };

@@ -54,6 +54,9 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats | Recoil")
     float RecoveryRate = 1.0f;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats | Recoil")
+    float Kick = .5f;
+
     ////////////////////////////////////////////////////////////////////////////
     // Visuals
 
@@ -71,5 +74,11 @@ public:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Physics")
     UPhysicsAsset* EquippedPhysicsAsset;
+
+    ////////////////////////////////////////////////////////////////////////////
+    // UI
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | UI")
+    TSubclassOf<class UUserWidget> AimingReticle;
 
 };

@@ -36,7 +36,8 @@ public:
 
 	FVector GetMuzzleLocation() const;
 
-	FORCEINLINE FVector2D GetRecoilOffset() const { return RecoilOffset; }
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	FVector2D GetRecoilOffset() const { return RecoilOffset; }
 
 protected:
 	uint8 CurrentAmmo = 0;
