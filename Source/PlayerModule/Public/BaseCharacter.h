@@ -125,6 +125,9 @@ private:
 	UFUNCTION()
 	void TakePointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser);
 
+
+	float DesiredSpringArmLength = 0.0f;
+
 public:
 	static const FName PrimaryWeaponSocket;
 	static const FName SecondaryWeaponSocket;

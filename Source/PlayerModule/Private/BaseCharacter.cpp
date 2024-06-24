@@ -38,6 +38,7 @@ ABaseCharacter::ABaseCharacter()
 	CameraBoom->SetupAttachment(RootComponent);
 	CameraBoom->TargetArmLength = 400.0f;
 	CameraBoom->bUsePawnControlRotation = true;
+	DesiredSpringArmLength = CameraBoom->TargetArmLength;
 
 	// Create a follow camera
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
@@ -114,11 +115,19 @@ void ABaseCharacter::BeginPlay()
 	// Setup delegates
 	OnTakeAnyDamage.AddDynamic(this, &ABaseCharacter::TakeAnyDamage);
 	OnTakePointDamage.AddDynamic(this, &ABaseCharacter::TakePointDamage);
+
+	// Initialise Vars
+	DesiredSpringArmLength = CameraBoom->TargetArmLength;
 }
 
 void ABaseCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (DesiredSpringArmLength != CameraBoom->TargetArmLength)
+	{
+		CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength, DesiredSpringArmLength, DeltaTime, 10.f);
+	}
 }
 
 void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
@@ -277,7 +286,17 @@ void ABaseCharacter::Look(const FInputActionValue& Value)
 
 void ABaseCharacter::Aim(const FInputActionValue& Value)
 {
-	bIsAiming = Value.Get<bool>();
+	const float Actuation = Value.Get<float>();
+	bIsAiming = Actuation > 0.5f;
+
+	if (bIsAiming)
+	{
+		DesiredSpringArmLength = 100.f;
+	}
+	else
+	{
+		DesiredSpringArmLength = 180.f;
+	}
 }
 
 void ABaseCharacter::Shoot(const FInputActionValue& Value)
