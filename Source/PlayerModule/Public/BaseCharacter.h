@@ -70,6 +70,9 @@ class ABaseCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "State Data", meta = (AllowPrivateAccess = "true"))
 	bool bIsAiming = false;
 
+	//////////////////////////////////////////////////////////////////////////
+	// Animation
+
 	UPROPERTY(EditDefaultsOnly, Category = "Animation")
 	TSubclassOf<UAnimInstance> UnarmedAnimBlueprint;
 
@@ -117,6 +120,33 @@ protected:
 	void DropWeapon(AWeaponBase& Weapon) const;
 
 	void AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName) const;
+
+	//////////////////////////////////////////////////////////////////////////
+	// Movement
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	float BaseWalkSpeed = 110.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	float BaseRunSpeed = 320.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	float CombatWalkSpeed = 250.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	float CombatRunSpeed = 500.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	float AimingWalkSpeed = 160.f;
+
+	//////////////////////////////////////////////////////////////////////////
+	// Camera
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Camera")
+	float DefaultSpringArmLength = 180.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Camera")
+	float AimingSpringArmLength = 100.f;
 
 private:
 	UFUNCTION()

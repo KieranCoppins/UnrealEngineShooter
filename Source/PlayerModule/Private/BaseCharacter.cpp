@@ -36,9 +36,10 @@ ABaseCharacter::ABaseCharacter()
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
-	CameraBoom->TargetArmLength = 400.0f;
+	CameraBoom->TargetArmLength = 180.f;
 	CameraBoom->bUsePawnControlRotation = true;
 	DesiredSpringArmLength = CameraBoom->TargetArmLength;
+	DefaultSpringArmLength = CameraBoom->TargetArmLength;
 
 	// Create a follow camera
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
@@ -291,11 +292,13 @@ void ABaseCharacter::Aim(const FInputActionValue& Value)
 
 	if (bIsAiming)
 	{
-		DesiredSpringArmLength = 100.f;
+		DesiredSpringArmLength = AimingSpringArmLength;
+		GetCharacterMovement()->MaxWalkSpeed = AimingWalkSpeed;
 	}
 	else
 	{
-		DesiredSpringArmLength = 180.f;
+		DesiredSpringArmLength = DefaultSpringArmLength;
+		GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
 	}
 }
 
