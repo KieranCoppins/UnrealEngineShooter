@@ -26,7 +26,8 @@ void AWeaponBase::BeginPlay()
 		{
 			WeaponData = *Data;
 			Mesh->SetSkeletalMesh(WeaponData.Mesh);
-			CurrentAmmo = WeaponData.ClipSize;
+			CurrentClip = WeaponData.ClipSize;
+			CurrentAmmo = WeaponData.MaxAmmo - WeaponData.ClipSize;
 		}
 	}
 }
@@ -41,10 +42,10 @@ void AWeaponBase::Tick(float DeltaTime)
 
 void AWeaponBase::Fire(const FVector TargetLocation)
 {
-	if (CurrentAmmo > 0)
+	if (CurrentClip > 0)
 	{
 		// Adjust ammo
-		--CurrentAmmo;
+		--CurrentClip;
 
 		// Fire bullet and deal damage
 		FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
@@ -84,6 +85,8 @@ void AWeaponBase::Fire(const FVector TargetLocation)
 		{
 			RecoilOffset = RecoilOffset.GetSafeNormal() * WeaponData.MaxSpread;
 		}
+
+		OnWeaponFire.Broadcast();
 	}
 }
 

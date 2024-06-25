@@ -81,4 +81,7 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | UI")
     TSubclassOf<class UUserWidget> AimingReticle;
 
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | UI")
+    UTexture2D* BulletIcon;
+
 };
