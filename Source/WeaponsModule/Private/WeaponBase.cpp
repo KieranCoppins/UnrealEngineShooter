@@ -104,6 +104,20 @@ void AWeaponBase::Fire(const FVector TargetLocation)
 	}
 }
 
+void AWeaponBase::Reload()
+{
+	if (CurrentAmmo > 0)
+	{
+		const uint8 AmmoNeeded = WeaponData.ClipSize - CurrentClip;
+		const uint8 AmmoToReload = FMath::Min(CurrentAmmo, AmmoNeeded);
+
+		CurrentClip += AmmoToReload;
+		CurrentAmmo -= AmmoToReload;
+
+		OnWeaponReload.Broadcast();
+	}
+}
+
 FVector AWeaponBase::GetMuzzleLocation() const
 {
 	return GetMesh()->GetSocketLocation(MuzzleSocket);

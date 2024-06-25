@@ -250,6 +250,9 @@ void ABaseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		// Shooting
 		EnhancedInputComponent->BindAction(ShootAction, ETriggerEvent::Triggered, this, &ABaseCharacter::Shoot);
 
+		// Reloading
+		EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Triggered, this, &ABaseCharacter::Reload);
+
 		// Weapon Swapping
 		EnhancedInputComponent->BindAction(EquipPrimaryAction, ETriggerEvent::Triggered, this, &ABaseCharacter::EquipPrimary);
 		EnhancedInputComponent->BindAction(EquipSecondaryAction, ETriggerEvent::Triggered, this, &ABaseCharacter::EquipSecondary);
@@ -364,6 +367,14 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 				HeldWeapon->Fire(HitLocation);
 			}
 		}
+	}
+}
+
+void ABaseCharacter::Reload(const FInputActionValue& Value)
+{
+	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
+	{
+		HeldWeapon->Reload();
 	}
 }
 

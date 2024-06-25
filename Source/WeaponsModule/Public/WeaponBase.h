@@ -6,6 +6,7 @@
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponFireSignature);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponReloadSignature);
 
 UCLASS()
 class WEAPONSMODULE_API AWeaponBase : public AActor
@@ -23,7 +24,7 @@ public:
 	virtual void Fire(const FVector TargetLocation);
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
-	virtual void Reload() { };
+	virtual void Reload();
 
 	UFUNCTION(BlueprintCallable, Category = "Components")
 	USkeletalMeshComponent* GetMesh() const { return Mesh; }
@@ -56,6 +57,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnWeaponFireSignature OnWeaponFire;
+
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnWeaponReloadSignature OnWeaponReload;
 
 protected:
 	uint8 CurrentAmmo = 0;

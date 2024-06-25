@@ -56,6 +56,9 @@ class ABaseCharacter : public ACharacter
 	UInputAction* ShootAction;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* ReloadAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* EquipPrimaryAction;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
@@ -103,6 +106,7 @@ protected:
 
 	void Aim(const FInputActionValue& Value);
 	void Shoot(const FInputActionValue& Value);
+	void Reload(const FInputActionValue& Value);
 
 	void EquipPrimary(const FInputActionValue& Value);
 	void EquipSecondary(const FInputActionValue& Value);
