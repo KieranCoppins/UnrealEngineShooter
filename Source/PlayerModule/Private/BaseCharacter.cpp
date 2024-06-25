@@ -304,8 +304,30 @@ void ABaseCharacter::Aim(const FInputActionValue& Value)
 
 void ABaseCharacter::Shoot(const FInputActionValue& Value)
 {
+	const float Actuation = Value.Get<float>();
+
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
+		if (Actuation <= 0.5f)
+		{
+			HeldWeapon->SetTriggerPulled(false);
+			return;
+		}
+
+		if ((HeldWeapon->WeaponData.Flags & (uint8)EWeaponFlags::SINGLE) == (uint8)EWeaponFlags::SINGLE && HeldWeapon->GetTriggerPulled())
+		{
+			return;
+		}
+
+		if ((HeldWeapon->WeaponData.Flags & (uint8)EWeaponFlags::BURST) == (uint8)EWeaponFlags::BURST &&
+			HeldWeapon->GetTriggerPulled() && 
+			HeldWeapon->GetShotsFired() >= HeldWeapon->WeaponData.BurstCount)
+		{
+			return;
+		}
+
+		HeldWeapon->SetTriggerPulled(Actuation > 0.5f);
+
 		if (APlayerController* const OwningController = Cast<APlayerController>(GetController()))
 		{
 			if (FollowCamera)

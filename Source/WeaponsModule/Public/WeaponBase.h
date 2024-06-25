@@ -37,6 +37,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	uint8 GetCurrentClip() const { return CurrentClip; }
 
+	FVector GetMuzzleLocation() const;
+
+	bool GetTriggerPulled() const { return bTriggerPulled; }
+
+	void SetTriggerPulled(const bool Value);
+
+	int GetShotsFired() const { return ShotsFired; }
+
 	UPROPERTY(BlueprintReadOnly, Category = "Weapon")
 	FWeaponData WeaponData;
 
@@ -45,8 +53,6 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	class UDataTable* WeaponDataTable;
-
-	FVector GetMuzzleLocation() const;
 
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnWeaponFireSignature OnWeaponFire;
@@ -60,6 +66,10 @@ protected:
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class USkeletalMeshComponent* Mesh;
+
+	bool bTriggerPulled = false;
+	int ShotsFired = 0;
+	float FireCooldown = 0.0f;
 
 public:
 	static const FName MuzzleSocket;

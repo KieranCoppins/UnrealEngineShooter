@@ -34,10 +34,13 @@ public:
     float ReloadTime = 1.0f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats", meta = (Bitmask, BitmaskEnum = "/Script/WeaponsModule.EWeaponFlags"))
-    int32 Flags = 0;
+    uint8 Flags = 0;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
     EWeaponSlot Slot = EWeaponSlot::PRIMARY;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats")
+    int BurstCount = 3;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Stats | Ammo")
     uint8 ClipSize = 10;

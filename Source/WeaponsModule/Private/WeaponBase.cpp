@@ -38,10 +38,21 @@ void AWeaponBase::Tick(float DeltaTime)
 
 	// Bring recoil to center
 	RecoilOffset = FMath::Vector2DInterpTo(RecoilOffset, FVector2D::ZeroVector, DeltaTime, WeaponData.RecoveryRate);
+
+	FireCooldown -= DeltaTime;
+	if (FireCooldown < 0.f)
+	{
+		FireCooldown = 0.f;
+	}
 }
 
 void AWeaponBase::Fire(const FVector TargetLocation)
 {
+	if (FireCooldown > 0.f)
+	{
+		return;
+	}
+
 	if (CurrentClip > 0)
 	{
 		// Adjust ammo
@@ -87,12 +98,25 @@ void AWeaponBase::Fire(const FVector TargetLocation)
 		}
 
 		OnWeaponFire.Broadcast();
+
+		FireCooldown = 60.f / WeaponData.RateOfFire;
+		ShotsFired++;
 	}
 }
 
 FVector AWeaponBase::GetMuzzleLocation() const
 {
 	return GetMesh()->GetSocketLocation(MuzzleSocket);
+}
+
+void AWeaponBase::SetTriggerPulled(const bool Value)
+{
+	bTriggerPulled = Value;
+
+	if (!Value)
+	{
+		ShotsFired = 0;
+	}
 }
 
 const FName AWeaponBase::MuzzleSocket = "MUZZLE_SLOT";
