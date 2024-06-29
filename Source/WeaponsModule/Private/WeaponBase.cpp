@@ -46,11 +46,11 @@ void AWeaponBase::Tick(float DeltaTime)
 	}
 }
 
-void AWeaponBase::Fire(const FVector TargetLocation)
+bool AWeaponBase::Fire(const FVector TargetLocation)
 {
 	if (FireCooldown > 0.f)
 	{
-		return;
+		return false;
 	}
 
 	if (CurrentClip > 0)
@@ -101,7 +101,10 @@ void AWeaponBase::Fire(const FVector TargetLocation)
 
 		FireCooldown = 60.f / WeaponData.RateOfFire;
 		ShotsFired++;
+		return true;
 	}
+
+	return false;
 }
 
 void AWeaponBase::Reload()

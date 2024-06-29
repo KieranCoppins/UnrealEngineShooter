@@ -63,9 +63,9 @@ void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 	// Check our equipped weapon
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
-		if (HeldWeapon->WeaponData.Slot == Weapon->WeaponData.Slot)
+		if (HeldWeapon->GetWeaponData().Slot == Weapon->GetWeaponData().Slot)
 		{
-			GetMesh()->UnlinkAnimClassLayers(HeldWeapon->WeaponData.AnimBlueprint);
+			GetMesh()->UnlinkAnimClassLayers(HeldWeapon->GetWeaponData().AnimBlueprint);
 			DropWeapon(*HeldWeapon);
 		}
 		else {
@@ -73,7 +73,7 @@ void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 		}
 	}
 
-	Weapon->GetMesh()->SetPhysicsAsset(Weapon->WeaponData.EquippedPhysicsAsset, true);
+	Weapon->GetMesh()->SetPhysicsAsset(Weapon->GetWeaponData().EquippedPhysicsAsset, true);
 	EquipWeapon(*Weapon);
 }
 
@@ -82,7 +82,7 @@ void ABaseCharacter::SwapWeapon() const
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
 		HolsterWeapon(*HeldWeapon);
-		if (HeldWeapon->WeaponData.Slot == EWeaponSlot::PRIMARY)
+		if (HeldWeapon->GetWeaponData().Slot == EWeaponSlot::PRIMARY)
 		{
 			if (AWeaponBase* const SecondaryWeapon = GetWeaponInSocket(SecondaryWeaponSocket))
 			{
@@ -117,6 +117,12 @@ void ABaseCharacter::BeginPlay()
 	OnTakeAnyDamage.AddDynamic(this, &ABaseCharacter::TakeAnyDamage);
 	OnTakePointDamage.AddDynamic(this, &ABaseCharacter::TakePointDamage);
 
+	if (UAnimInstance* const AnimInstance = GetAnimInstance())
+	{
+		AnimInstance->OnMontageStarted.AddDynamic(this, &ABaseCharacter::AnimMontageStarted);
+		AnimInstance->OnMontageEnded.AddDynamic(this, &ABaseCharacter::AnimMontageFinished);
+	}
+
 	// Initialise Vars
 	DesiredSpringArmLength = CameraBoom->TargetArmLength;
 }
@@ -140,7 +146,7 @@ void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
 
 
 	Weapon.GetMesh()->SetSimulatePhysics(false);
-	GetMesh()->LinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
+	GetMesh()->LinkAnimClassLayers(Weapon.GetWeaponData().AnimBlueprint);
 	GetMesh()->UnlinkAnimClassLayers(UnarmedAnimBlueprint);
 	AttachWeaponToSocket(Weapon, EquippedWeaponSocket);
 	OnWeaponEquip.Broadcast(&Weapon);
@@ -149,7 +155,7 @@ void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
 void ABaseCharacter::HolsterWeapon(AWeaponBase& Weapon) const
 {
 	Weapon.GetMesh()->SetSimulatePhysics(true);
-	GetMesh()->UnlinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
+	GetMesh()->UnlinkAnimClassLayers(Weapon.GetWeaponData().AnimBlueprint);
 	GetMesh()->LinkAnimClassLayers(UnarmedAnimBlueprint);
 	AttachWeaponToSocket(Weapon, GetSocketNameForWeapon(Weapon));
 	OnWeaponHoster.Broadcast(&Weapon);
@@ -158,9 +164,9 @@ void ABaseCharacter::HolsterWeapon(AWeaponBase& Weapon) const
 void ABaseCharacter::DropWeapon(AWeaponBase& Weapon) const
 {
 	Weapon.GetMesh()->SetSimulatePhysics(true);
-	GetMesh()->UnlinkAnimClassLayers(Weapon.WeaponData.AnimBlueprint);
+	GetMesh()->UnlinkAnimClassLayers(Weapon.GetWeaponData().AnimBlueprint);
 	GetMesh()->LinkAnimClassLayers(UnarmedAnimBlueprint);
-	Weapon.GetMesh()->SetPhysicsAsset(Weapon.WeaponData.NormalPhysicsAsset, true);
+	Weapon.GetMesh()->SetPhysicsAsset(Weapon.GetWeaponData().NormalPhysicsAsset, true);
 	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	OnWeaponDrop.Broadcast(&Weapon);
 }
@@ -183,6 +189,24 @@ void ABaseCharacter::TakePointDamage(AActor* DamagedActor, float Damage, AContro
 	UE_LOG(LogTemp, Display, TEXT("Took %f damage to %s"), Damage, *BoneName.ToString());
 }
 
+void ABaseCharacter::AnimMontageStarted(UAnimMontage* Montage)
+{
+}
+
+void ABaseCharacter::AnimMontageFinished(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (!bInterrupted && Montage->GetName().ToUpper().Contains("RELOAD"))
+	{
+		if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
+		{
+			if (Montage == HeldWeapon->GetWeaponData().ReloadMontage)
+			{
+				HeldWeapon->Reload();
+			}
+		}
+	}
+}
+
 AWeaponBase* ABaseCharacter::GetWeaponInSocket(const FName& SocketName) const
 {
 	TArray<AActor*> AttachedActors;
@@ -203,11 +227,11 @@ AWeaponBase* ABaseCharacter::GetWeaponInSocket(const FName& SocketName) const
 
 const FName& ABaseCharacter::GetSocketNameForWeapon(const AWeaponBase& Weapon) const
 {
-	if (Weapon.WeaponData.Slot == EWeaponSlot::PRIMARY)
+	if (Weapon.GetWeaponData().Slot == EWeaponSlot::PRIMARY)
 	{
 		return PrimaryWeaponSocket;
 	}
-	else if (Weapon.WeaponData.Slot == EWeaponSlot::SECONDARY)
+	else if (Weapon.GetWeaponData().Slot == EWeaponSlot::SECONDARY)
 	{
 		return SecondaryWeaponSocket;
 	}
@@ -215,6 +239,15 @@ const FName& ABaseCharacter::GetSocketNameForWeapon(const AWeaponBase& Weapon) c
 	{
 		return EquippedWeaponSocket;
 	}
+}
+
+UAnimInstance* ABaseCharacter::GetAnimInstance() const
+{
+	if (USkeletalMeshComponent* const MeshPtr = GetMesh())
+	{
+		return MeshPtr->GetAnimInstance();
+	}
+	return nullptr;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -317,14 +350,14 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 			return;
 		}
 
-		if ((HeldWeapon->WeaponData.Flags & (uint8)EWeaponFlags::SINGLE) == (uint8)EWeaponFlags::SINGLE && HeldWeapon->GetTriggerPulled())
+		if ((HeldWeapon->GetWeaponData().Flags & (uint8)EWeaponFlags::SINGLE) == (uint8)EWeaponFlags::SINGLE && HeldWeapon->GetTriggerPulled())
 		{
 			return;
 		}
 
-		if ((HeldWeapon->WeaponData.Flags & (uint8)EWeaponFlags::BURST) == (uint8)EWeaponFlags::BURST &&
+		if ((HeldWeapon->GetWeaponData().Flags & (uint8)EWeaponFlags::BURST) == (uint8)EWeaponFlags::BURST &&
 			HeldWeapon->GetTriggerPulled() && 
-			HeldWeapon->GetShotsFired() >= HeldWeapon->WeaponData.BurstCount)
+			HeldWeapon->GetShotsFired() >= HeldWeapon->GetWeaponData().BurstCount)
 		{
 			return;
 		}
@@ -343,7 +376,7 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 				FVector WorldLocation, WorldDirection;
 				OwningController->DeprojectScreenPositionToWorld(AimScreenSpace.X, AimScreenSpace.Y, WorldLocation, WorldDirection);
 
-				FVector HitLocation = WorldLocation + WorldDirection * HeldWeapon->WeaponData.Range;
+				FVector HitLocation = WorldLocation + WorldDirection * HeldWeapon->GetWeaponData().Range;
 
 				FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
 				Params.AddIgnoredActor(this);
@@ -364,7 +397,13 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 				{
 					HitLocation = Hit.ImpactPoint + (FollowCamera->GetForwardVector() * 100);
 				}
-				HeldWeapon->Fire(HitLocation);
+				if (HeldWeapon->Fire(HitLocation))
+				{
+					if (UAnimInstance* const AnimInstance = GetAnimInstance())
+					{
+						AnimInstance->Montage_Play(HeldWeapon->GetWeaponData().FireMontage);
+					}
+				}
 			}
 		}
 	}
@@ -374,7 +413,13 @@ void ABaseCharacter::Reload(const FInputActionValue& Value)
 {
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
-		HeldWeapon->Reload();
+		if (UAnimInstance* const AnimInstance = GetAnimInstance())
+		{
+			if (!AnimInstance->Montage_IsPlaying(HeldWeapon->GetWeaponData().ReloadMontage))
+			{
+				AnimInstance->Montage_Play(HeldWeapon->GetWeaponData().ReloadMontage);
+			}
+		}
 	}
 }
 
@@ -384,7 +429,7 @@ void ABaseCharacter::EquipPrimary(const FInputActionValue& Value)
 	{
 		HolsterWeapon(*HeldWeapon);
 
-		if (HeldWeapon->WeaponData.Slot == EWeaponSlot::PRIMARY)
+		if (HeldWeapon->GetWeaponData().Slot == EWeaponSlot::PRIMARY)
 		{
 			return;
 		}
@@ -402,7 +447,7 @@ void ABaseCharacter::EquipSecondary(const FInputActionValue& Value)
 	{
 		HolsterWeapon(*HeldWeapon);
 
-		if (HeldWeapon->WeaponData.Slot == EWeaponSlot::SECONDARY)
+		if (HeldWeapon->GetWeaponData().Slot == EWeaponSlot::SECONDARY)
 		{
 			return;
 		}

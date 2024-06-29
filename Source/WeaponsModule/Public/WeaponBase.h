@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "WeaponData.h"
+
 #include "WeaponBase.generated.h"
 
 
@@ -21,7 +22,7 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
-	virtual void Fire(const FVector TargetLocation);
+	virtual bool Fire(const FVector TargetLocation);
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	virtual void Reload();
@@ -38,6 +39,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	uint8 GetCurrentClip() const { return CurrentClip; }
 
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	const FWeaponData& GetWeaponData() const { return WeaponData; }
+
 	FVector GetMuzzleLocation() const;
 
 	bool GetTriggerPulled() const { return bTriggerPulled; }
@@ -46,14 +50,8 @@ public:
 
 	int GetShotsFired() const { return ShotsFired; }
 
-	UPROPERTY(BlueprintReadOnly, Category = "Weapon")
-	FWeaponData WeaponData;
-
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	FName WeaponName;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
-	class UDataTable* WeaponDataTable;
 
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnWeaponFireSignature OnWeaponFire;
@@ -68,6 +66,12 @@ protected:
 	FVector2D RecoilOffset = FVector2D::ZeroVector;
 
 private:
+	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
+	FWeaponData WeaponData;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
+	class UDataTable* WeaponDataTable;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class USkeletalMeshComponent* Mesh;
 

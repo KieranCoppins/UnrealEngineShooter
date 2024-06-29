@@ -91,6 +91,21 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure = false, meta = (ExpandBoolAsExecs = "ReturnValue"))
 	bool TryGetWeaponInSocket(AWeaponBase*& OutWeapon, FName SocketName) const;
 
+	//////////////////////////////////////////////////////////////////////////
+	// Getters
+
+	const bool IsInCombat() const { return bInCombat; }
+	const bool IsAiming() const { return bIsAiming; }
+
+	const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
+	const class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+	AWeaponBase* GetWeaponInSocket(const FName& SocketName) const;
+	const FName& GetSocketNameForWeapon(const AWeaponBase& Weapon) const;
+
+	UAnimInstance* GetAnimInstance() const;
+
+
 	UPROPERTY(BlueprintAssignable)
 	FOnWeaponEquipSignature OnWeaponEquip;
 
@@ -159,6 +174,11 @@ private:
 	UFUNCTION()
 	void TakePointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser);
 
+	UFUNCTION()
+	void AnimMontageStarted(UAnimMontage* Montage);
+
+	UFUNCTION()
+	void AnimMontageFinished(UAnimMontage* Montage, bool bInterrupted);
 
 	float DesiredSpringArmLength = 0.0f;
 
@@ -166,18 +186,5 @@ public:
 	static const FName PrimaryWeaponSocket;
 	static const FName SecondaryWeaponSocket;
 	static const FName EquippedWeaponSocket;
-
-	//////////////////////////////////////////////////////////////////////////
-	// Getters
-
-	FORCEINLINE const bool IsInCombat() const { return bInCombat; }
-	FORCEINLINE const bool IsAiming() const { return bIsAiming; }
-
-	FORCEINLINE const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	FORCEINLINE const class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
-
-	AWeaponBase* GetWeaponInSocket(const FName& SocketName) const;
-	const FName& GetSocketNameForWeapon(const AWeaponBase& Weapon) const;
-
 };
 
