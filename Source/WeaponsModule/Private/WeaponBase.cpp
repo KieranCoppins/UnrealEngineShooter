@@ -137,3 +137,4 @@ void AWeaponBase::SetTriggerPulled(const bool Value)
 }
 
 const FName AWeaponBase::MuzzleSocket = "MUZZLE_SLOT";
+const FName AWeaponBase::LeftHandSocket = "LEFT_HAND_SLOT";

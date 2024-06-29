@@ -81,4 +81,5 @@ private:
 
 public:
 	static const FName MuzzleSocket;
+	static const FName LeftHandSocket;
 };

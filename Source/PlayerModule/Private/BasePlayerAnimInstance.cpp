@@ -127,6 +127,17 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 
 		OrientationAngle = MovementDirection - OrientationAngleMod;
 	}
+
+	if (AWeaponBase* const Weapon = PlayerCharacter->GetWeaponInSocket(ABaseCharacter::EquippedWeaponSocket))
+	{
+		if (USkeletalMeshComponent* const WeaponMesh = Weapon->GetMesh())
+		{
+			if (USkeletalMeshComponent* const CharacterMesh = PlayerCharacter->GetMesh())
+			{
+				LeftHandWeaponIKEffectorLocation = WeaponMesh->GetSocketLocation(AWeaponBase::LeftHandSocket);
+			}
+		}
+	}
 }
 
 void FBasePlayerAnimInstanceProxy::Update(float DeltaSeconds)

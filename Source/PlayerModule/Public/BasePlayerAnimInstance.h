@@ -96,6 +96,14 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Animation")
 	float StrideScale = 1.0f;
 
+
+	//////////////////////////////////////////////////////////////////////////
+	// Inverse Kinematics Data
+	//////////////////////////////////////////////////////////////////////////
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "IK")
+	FVector LeftHandWeaponIKEffectorLocation = FVector::ZeroVector;
+
 private:
 	const APawn* OwningPawn;
 	const UCharacterMovementComponent* MovementComponent;
