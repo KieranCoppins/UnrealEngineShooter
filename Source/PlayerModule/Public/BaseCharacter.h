@@ -7,6 +7,7 @@
 #include "Logging/LogMacros.h"
 
 #include "WeaponBase.h"
+#include "ActorDamageComponent.h"
 
 #include "BaseCharacter.generated.h"
 
@@ -30,6 +31,9 @@ class ABaseCharacter : public ACharacter
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	class UCameraComponent* FollowCamera;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Damage, meta = (AllowPrivateAccess = "true"))
+	class UActorDamageComponent* DamageComponent;
 	
 	//////////////////////////////////////////////////////////////////////////
 	// Input
@@ -79,6 +83,7 @@ class ABaseCharacter : public ACharacter
 	UPROPERTY(EditDefaultsOnly, Category = "Animation")
 	TSubclassOf<UAnimInstance> UnarmedAnimBlueprint;
 
+
 public:
 	ABaseCharacter();
 
@@ -105,7 +110,6 @@ public:
 
 	UAnimInstance* GetAnimInstance() const;
 
-
 	UPROPERTY(BlueprintAssignable)
 	FOnWeaponEquipSignature OnWeaponEquip;
 
@@ -125,6 +129,8 @@ protected:
 
 	void EquipPrimary(const FInputActionValue& Value);
 	void EquipSecondary(const FInputActionValue& Value);
+
+	virtual float InternalTakePointDamage(float Damage, FPointDamageEvent const& PointDamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
 	// APawn interface
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
@@ -169,16 +175,12 @@ protected:
 
 private:
 	UFUNCTION()
-	void TakeAnyDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser);
-
-	UFUNCTION()
-	void TakePointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser);
-
-	UFUNCTION()
 	void AnimMontageStarted(UAnimMontage* Montage);
 
 	UFUNCTION()
 	void AnimMontageFinished(UAnimMontage* Montage, bool bInterrupted);
+
+	void OnDeath(AActor* const DeathSource);
 
 	float DesiredSpringArmLength = 0.0f;
 

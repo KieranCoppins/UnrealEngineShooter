@@ -1,0 +1,41 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "ActorDamageComponent.generated.h"
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnDeathSignature, AActor* const);
+
+
+UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
+class PLAYERMODULE_API UActorDamageComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:	
+	// Sets default values for this component's properties
+	UActorDamageComponent();
+
+	FOnDeathSignature OnDeath;
+
+protected:
+	// Called when the game starts
+	virtual void BeginPlay() override;
+
+private:
+	UFUNCTION()
+	void TakeAnyDamage(AActor* const DamagedActor, float Damage, const UDamageType* const DamageType, AController* const InstigatedBy, AActor* const DamageCauser);
+
+	UFUNCTION()
+	void TakePointDamage(AActor* const DamagedActor, float Damage, AController* const InstigatedBy, FVector HitLocation, UPrimitiveComponent* const FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* const DamageType, AActor* const DamageCauser);
+		
+	void Die(AActor* const DeathSource);
+
+	UPROPERTY(EditDefaultsOnly, Category = "Health")
+	float Health = 100.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Death")
+	TSubclassOf<AActor> DeathActor;
+};

@@ -17,6 +17,7 @@
 //////////////////////////////////////////////////////////////////////////
 // ABaseCharacter
 
+
 ABaseCharacter::ABaseCharacter()
 {
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
@@ -45,6 +46,9 @@ ABaseCharacter::ABaseCharacter()
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	FollowCamera->bUsePawnControlRotation = false;
+
+	// Create a damage component
+	DamageComponent = CreateDefaultSubobject<UActorDamageComponent>(TEXT("DamageComponent"));
 }
 
 void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
@@ -113,14 +117,15 @@ void ABaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Setup delegates
-	OnTakeAnyDamage.AddDynamic(this, &ABaseCharacter::TakeAnyDamage);
-	OnTakePointDamage.AddDynamic(this, &ABaseCharacter::TakePointDamage);
-
 	if (UAnimInstance* const AnimInstance = GetAnimInstance())
 	{
 		AnimInstance->OnMontageStarted.AddDynamic(this, &ABaseCharacter::AnimMontageStarted);
 		AnimInstance->OnMontageEnded.AddDynamic(this, &ABaseCharacter::AnimMontageFinished);
+	}
+
+	if (DamageComponent)
+	{
+		DamageComponent->OnDeath.AddUObject(this, &ABaseCharacter::OnDeath);
 	}
 
 	// Initialise Vars
@@ -177,18 +182,6 @@ void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& Sock
 	Weapon.AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
 }
 
-void ABaseCharacter::TakeAnyDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser)
-{
-	// Apply generic damage to ourselves
-	UE_LOG(LogTemp, Display, TEXT("Took %f generic damage"), Damage);
-}
-
-void ABaseCharacter::TakePointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser)
-{
-	// Check where on our skeleton we were hit and apply damage accordingly
-	UE_LOG(LogTemp, Display, TEXT("Took %f damage to %s"), Damage, *BoneName.ToString());
-}
-
 void ABaseCharacter::AnimMontageStarted(UAnimMontage* Montage)
 {
 }
@@ -204,6 +197,14 @@ void ABaseCharacter::AnimMontageFinished(UAnimMontage* Montage, bool bInterrupte
 				HeldWeapon->Reload();
 			}
 		}
+	}
+}
+
+void ABaseCharacter::OnDeath(AActor* const DeathSource)
+{
+	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
+	{
+		DropWeapon(*HeldWeapon);
 	}
 }
 
@@ -395,7 +396,7 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 					ECC_Bullet,
 					Params))
 				{
-					HitLocation = Hit.ImpactPoint + (FollowCamera->GetForwardVector() * 100);
+					HitLocation = Hit.ImpactPoint + (FollowCamera->GetForwardVector() * 10.f);
 				}
 				if (HeldWeapon->Fire(HitLocation))
 				{
@@ -421,6 +422,15 @@ void ABaseCharacter::Reload(const FInputActionValue& Value)
 			}
 		}
 	}
+}
+
+float ABaseCharacter::InternalTakePointDamage(float Damage, FPointDamageEvent const& PointDamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+	if (PointDamageEvent.HitInfo.BoneName.ToString().Contains("HEAD"))
+	{
+		return 1000.f;
+	}
+	return Damage;
 }
 
 void ABaseCharacter::EquipPrimary(const FInputActionValue& Value)
