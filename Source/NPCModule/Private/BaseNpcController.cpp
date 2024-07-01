@@ -4,6 +4,7 @@
 #include "BehaviorTree/BlackboardComponent.h"
 #include "BehaviorTree/BehaviorTree.h"
 #include "Perception/AIPerceptionComponent.h"
+#include "NpcManager.h"
 
 ABaseNpcController::ABaseNpcController()
 {
@@ -14,6 +15,11 @@ ABaseNpcController::ABaseNpcController()
 void ABaseNpcController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
+
+	if (ANpcManager* Manager = ANpcManager::GetInstance())
+	{
+		Manager->RegisterController(this);
+	}
 
 	RunBehaviorTree(BehaviourTree);
 }
