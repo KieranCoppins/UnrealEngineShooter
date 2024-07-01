@@ -6,8 +6,8 @@
 UENUM(BlueprintType)
 enum class ELocomotionState : uint8
 {
-    Idle,
-    Walk,
-    Jog,
-    Sprint,
+	Idle,
+	Walk,
+	Jog,
+	Sprint,
 };

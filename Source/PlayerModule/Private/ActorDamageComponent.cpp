@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "ActorDamageComponent.h"
 
 // Sets default values for this component's properties
@@ -8,7 +7,6 @@ UActorDamageComponent::UActorDamageComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
 }
-
 
 void UActorDamageComponent::BeginPlay()
 {
@@ -56,4 +54,3 @@ void UActorDamageComponent::Die(AActor* const DeathSource)
 		Owner->Destroy();
 	}
 }
-

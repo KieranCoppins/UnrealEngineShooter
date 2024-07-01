@@ -6,8 +6,8 @@
 UENUM(BlueprintType)
 enum class EAnimCardinalDirection : uint8
 {
-    Forward,
-    Backward,
-    Left,
-    Right,
+	Forward,
+	Backward,
+	Left,
+	Right,
 };

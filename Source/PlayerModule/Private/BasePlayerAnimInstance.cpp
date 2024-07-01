@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "BasePlayerAnimInstance.h"
 
 void FBasePlayerAnimInstanceProxy::InitializeObjects(UAnimInstance* InAnimInstance)
@@ -51,8 +50,8 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 	// Get our base aim rotation and convert it to local space
 	LocalAimRotation = (OwningPawn->GetBaseAimRotation() + OwningPawn->GetActorRotation().GetInverse());
 	LocalAimRotation = FRotator(
-		FMath::UnwindDegrees(LocalAimRotation.Pitch), 
-		FMath::UnwindDegrees(LocalAimRotation.Yaw), 
+		FMath::UnwindDegrees(LocalAimRotation.Pitch),
+		FMath::UnwindDegrees(LocalAimRotation.Yaw),
 		FMath::UnwindDegrees(LocalAimRotation.Roll));
 
 	// Compare our current acceleration with our current velocity, if we are trying to move backwards then go idle briefly to ease the transition
@@ -74,7 +73,8 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 		{
 			LocomotionState = ELocomotionState::Walk;
 		}
-		else {
+		else
+		{
 			LocomotionState = ELocomotionState::Idle;
 		}
 	}
@@ -111,18 +111,18 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 		float OrientationAngleMod = 0;
 		switch (CardinalDirection)
 		{
-		case EAnimCardinalDirection::Right:
-			OrientationAngleMod = 90.f;
-			break;
-		case EAnimCardinalDirection::Backward:
-			OrientationAngleMod = 180.f;
-			break;
-		case EAnimCardinalDirection::Left:
-			OrientationAngleMod = -90.f;
-			break;
-		default:
-			OrientationAngleMod = 0;
-			break;
+			case EAnimCardinalDirection::Right:
+				OrientationAngleMod = 90.f;
+				break;
+			case EAnimCardinalDirection::Backward:
+				OrientationAngleMod = 180.f;
+				break;
+			case EAnimCardinalDirection::Left:
+				OrientationAngleMod = -90.f;
+				break;
+			default:
+				OrientationAngleMod = 0;
+				break;
 		}
 
 		OrientationAngle = MovementDirection - OrientationAngleMod;
@@ -148,5 +148,4 @@ void FBasePlayerAnimInstanceProxy::Update(float DeltaSeconds)
 UBasePlayerAnimInstance::UBasePlayerAnimInstance(const FObjectInitializer& ObjectInitializer)
 	: UAnimInstance(ObjectInitializer)
 {
-
 }

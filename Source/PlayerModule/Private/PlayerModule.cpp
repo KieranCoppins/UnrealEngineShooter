@@ -2,5 +2,4 @@
 
 #include "Modules/ModuleManager.h"
 
-IMPLEMENT_MODULE( FDefaultGameModuleImpl, PlayerModule);
- 
+IMPLEMENT_MODULE(FDefaultGameModuleImpl, PlayerModule);

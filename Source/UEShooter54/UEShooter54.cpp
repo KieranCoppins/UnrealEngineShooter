@@ -3,5 +3,4 @@
 #include "UEShooter54.h"
 #include "Modules/ModuleManager.h"
 
-IMPLEMENT_PRIMARY_GAME_MODULE( FDefaultGameModuleImpl, UEShooter54, "UEShooter54" );
- 
+IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, UEShooter54, "UEShooter54");

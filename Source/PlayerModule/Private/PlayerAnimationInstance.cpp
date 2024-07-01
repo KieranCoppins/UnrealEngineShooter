@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "PlayerAnimationInstance.h"
 
 void UPlayerAnimationInstance::NativeInitializeAnimation()
@@ -81,7 +80,7 @@ void UPlayerAnimationInstance::CalculateAnimationState()
 		LocomotionState = ELocomotionState::Idle;
 	}
 	// We are accelerating in the direction we are moving
-	else 
+	else
 	{
 		// If we are moving and our max speed is greater than 300 then we are jogging
 		if (Speed > 1.f && MaxSpeed > 300.f && InputVector.Size() > 0.5)
@@ -94,7 +93,8 @@ void UPlayerAnimationInstance::CalculateAnimationState()
 			LocomotionState = ELocomotionState::Walk;
 		}
 		// We are not moving
-		else {
+		else
+		{
 			LocomotionState = ELocomotionState::Idle;
 		}
 	}

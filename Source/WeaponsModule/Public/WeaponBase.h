@@ -5,7 +5,6 @@
 
 #include "WeaponBase.generated.h"
 
-
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponFireSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponReloadSignature);
 
@@ -75,8 +74,8 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class USkeletalMeshComponent* Mesh;
 
-	bool bTriggerPulled = false;
-	int ShotsFired = 0;
+	bool  bTriggerPulled = false;
+	int	  ShotsFired = 0;
 	float FireCooldown = 0.0f;
 
 public:

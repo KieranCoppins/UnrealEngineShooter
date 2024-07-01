@@ -14,6 +14,3 @@ class AUEShooter54GameMode : public AGameModeBase
 public:
 	AUEShooter54GameMode();
 };
-
-
-

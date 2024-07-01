@@ -96,7 +96,6 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Animation")
 	float StrideScale = 1.0f;
 
-
 	//////////////////////////////////////////////////////////////////////////
 	// Inverse Kinematics Data
 	//////////////////////////////////////////////////////////////////////////
@@ -105,9 +104,9 @@ public:
 	FVector LeftHandWeaponIKEffectorLocation = FVector::ZeroVector;
 
 private:
-	const APawn* OwningPawn;
+	const APawn*					   OwningPawn;
 	const UCharacterMovementComponent* MovementComponent;
-	const ABaseCharacter* PlayerCharacter;
+	const ABaseCharacter*			   PlayerCharacter;
 };
 
 /**
@@ -120,10 +119,10 @@ class PLAYERMODULE_API UBasePlayerAnimInstance : public UAnimInstance
 
 public:
 	UBasePlayerAnimInstance(const FObjectInitializer& ObjectInitializer);
-	
+
 public:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return &Proxy; }
-	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override {}
+	virtual void				DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override {}
 
 private:
 	UPROPERTY(Transient, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))

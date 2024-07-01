@@ -18,8 +18,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponDropSignature, AWeaponBase*
 class UInputAction;
 struct FInputActionValue;
 
-UCLASS(config=Game)
-class ABaseCharacter : public ACharacter
+UCLASS(config = Game)
+class PLAYERMODULE_API ABaseCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
@@ -34,7 +34,7 @@ class ABaseCharacter : public ACharacter
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Damage, meta = (AllowPrivateAccess = "true"))
 	class UActorDamageComponent* DamageComponent;
-	
+
 	//////////////////////////////////////////////////////////////////////////
 	// Input
 
@@ -83,13 +83,12 @@ class ABaseCharacter : public ACharacter
 	UPROPERTY(EditDefaultsOnly, Category = "Animation")
 	TSubclassOf<UAnimInstance> UnarmedAnimBlueprint;
 
-
 public:
 	ABaseCharacter();
 
 	UFUNCTION(BlueprintCallable)
 	void PickUpWeapon(AWeaponBase* const Weapon) const;
-	
+
 	UFUNCTION(BlueprintCallable)
 	void SwapWeapon() const;
 
@@ -103,7 +102,7 @@ public:
 	const bool IsAiming() const { return bIsAiming; }
 
 	const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	const class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	const class UCameraComponent*	 GetFollowCamera() const { return FollowCamera; }
 
 	AWeaponBase* GetWeaponInSocket(const FName& SocketName) const;
 	const FName& GetSocketNameForWeapon(const AWeaponBase& Weapon) const;
@@ -119,13 +118,17 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FOnWeaponDropSignature OnWeaponDrop;
 
+public:
+	void StartSprint(const bool StartSprint);
+
 protected:
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
-
 	void Aim(const FInputActionValue& Value);
 	void Shoot(const FInputActionValue& Value);
 	void Reload(const FInputActionValue& Value);
+
+	void Sprint(const FInputActionValue& Value);
 
 	void EquipPrimary(const FInputActionValue& Value);
 	void EquipSecondary(const FInputActionValue& Value);
@@ -134,7 +137,7 @@ protected:
 
 	// APawn interface
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-	
+
 	// To add mapping context
 	virtual void BeginPlay();
 
@@ -189,4 +192,3 @@ public:
 	static const FName SecondaryWeaponSocket;
 	static const FName EquippedWeaponSocket;
 };
-

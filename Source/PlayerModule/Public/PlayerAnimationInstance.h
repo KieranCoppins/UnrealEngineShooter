@@ -1,4 +1,4 @@
-	// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -11,7 +11,6 @@
 #include "LocomotionState.h"
 
 #include "PlayerAnimationInstance.generated.h"
-
 
 /**
  * The animation instance for the player character
@@ -27,7 +26,7 @@ public:
 
 	// Called once per frame
 	void NativeUpdateAnimation(float DeltaSeconds) override;
-	
+
 private:
 	//////////////////////////////////////////////////////////////////////////
 	/// Components

@@ -17,7 +17,6 @@
 //////////////////////////////////////////////////////////////////////////
 // ABaseCharacter
 
-
 ABaseCharacter::ABaseCharacter()
 {
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
@@ -72,7 +71,8 @@ void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 			GetMesh()->UnlinkAnimClassLayers(HeldWeapon->GetWeaponData().AnimBlueprint);
 			DropWeapon(*HeldWeapon);
 		}
-		else {
+		else
+		{
 			HolsterWeapon(*HeldWeapon);
 		}
 	}
@@ -93,7 +93,8 @@ void ABaseCharacter::SwapWeapon() const
 				EquipWeapon(*SecondaryWeapon);
 			}
 		}
-		else {
+		else
+		{
 			if (AWeaponBase* const PrimaryWeapon = GetWeaponInSocket(PrimaryWeaponSocket))
 			{
 				EquipWeapon(*PrimaryWeapon);
@@ -104,7 +105,7 @@ void ABaseCharacter::SwapWeapon() const
 
 bool ABaseCharacter::TryGetWeaponInSocket(AWeaponBase*& OutWeapon, const FName SocketName) const
 {
-	AWeaponBase* Weapon = GetWeaponInSocket(SocketName);	
+	AWeaponBase* Weapon = GetWeaponInSocket(SocketName);
 	if (Weapon)
 	{
 		OutWeapon = Weapon;
@@ -148,7 +149,6 @@ void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
 	{
 		HolsterWeapon(*HeldWeapon);
 	}
-
 
 	Weapon.GetMesh()->SetSimulatePhysics(false);
 	GetMesh()->LinkAnimClassLayers(Weapon.GetWeaponData().AnimBlueprint);
@@ -215,7 +215,7 @@ AWeaponBase* ABaseCharacter::GetWeaponInSocket(const FName& SocketName) const
 
 	for (AActor* AttachedActor : AttachedActors)
 	{
-		if(AttachedActor->GetAttachParentSocketName() == SocketName)
+		if (AttachedActor->GetAttachParentSocketName() == SocketName)
 		{
 			if (AWeaponBase* Weapon = Cast<AWeaponBase>(AttachedActor))
 			{
@@ -264,10 +264,11 @@ void ABaseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 			Subsystem->AddMappingContext(DefaultMappingContext, 0);
 		}
 	}
-	
+
 	// Set up action bindings
-	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent)) {
-		
+	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	{
+
 		// Jumping
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
@@ -290,6 +291,14 @@ void ABaseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		// Weapon Swapping
 		EnhancedInputComponent->BindAction(EquipPrimaryAction, ETriggerEvent::Triggered, this, &ABaseCharacter::EquipPrimary);
 		EnhancedInputComponent->BindAction(EquipSecondaryAction, ETriggerEvent::Triggered, this, &ABaseCharacter::EquipSecondary);
+	}
+}
+
+void ABaseCharacter::StartSprint(const bool StartSprint)
+{
+	if (UCharacterMovementComponent* const MovementComponent = GetCharacterMovement())
+	{
+		MovementComponent->MaxWalkSpeed = StartSprint ? BaseRunSpeed : BaseWalkSpeed;
 	}
 }
 
@@ -356,9 +365,7 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 			return;
 		}
 
-		if ((HeldWeapon->GetWeaponData().Flags & (uint8)EWeaponFlags::BURST) == (uint8)EWeaponFlags::BURST &&
-			HeldWeapon->GetTriggerPulled() && 
-			HeldWeapon->GetShotsFired() >= HeldWeapon->GetWeaponData().BurstCount)
+		if ((HeldWeapon->GetWeaponData().Flags & (uint8)EWeaponFlags::BURST) == (uint8)EWeaponFlags::BURST && HeldWeapon->GetTriggerPulled() && HeldWeapon->GetShotsFired() >= HeldWeapon->GetWeaponData().BurstCount)
 		{
 			return;
 		}
@@ -374,7 +381,7 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 				OwningController->GetViewportSize(ViewportX, ViewportY);
 				FVector2D ViewportCenter(ViewportX / 2, ViewportY / 2);
 				FVector2D AimScreenSpace = ViewportCenter + HeldWeapon->GetRecoilOffset();
-				FVector WorldLocation, WorldDirection;
+				FVector	  WorldLocation, WorldDirection;
 				OwningController->DeprojectScreenPositionToWorld(AimScreenSpace.X, AimScreenSpace.Y, WorldLocation, WorldDirection);
 
 				FVector HitLocation = WorldLocation + WorldDirection * HeldWeapon->GetWeaponData().Range;
@@ -390,11 +397,11 @@ void ABaseCharacter::Shoot(const FInputActionValue& Value)
 
 				FHitResult Hit;
 				if (GetWorld()->LineTraceSingleByChannel(
-					Hit,
-					FollowCamera->GetComponentLocation(),
-					HitLocation,
-					ECC_Bullet,
-					Params))
+						Hit,
+						FollowCamera->GetComponentLocation(),
+						HitLocation,
+						ECC_Bullet,
+						Params))
 				{
 					HitLocation = Hit.ImpactPoint + (FollowCamera->GetForwardVector() * 10.f);
 				}
@@ -422,6 +429,12 @@ void ABaseCharacter::Reload(const FInputActionValue& Value)
 			}
 		}
 	}
+}
+
+void ABaseCharacter::Sprint(const FInputActionValue& Value)
+{
+	const float Actuation = Value.Get<float>();
+	StartSprint(Actuation > 0.5f);
 }
 
 float ABaseCharacter::InternalTakePointDamage(float Damage, FPointDamageEvent const& PointDamageEvent, AController* EventInstigator, AActor* DamageCauser)

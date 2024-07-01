@@ -8,13 +8,12 @@
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnDeathSignature, AActor* const);
 
-
-UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
+UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class PLAYERMODULE_API UActorDamageComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
-public:	
+public:
 	// Sets default values for this component's properties
 	UActorDamageComponent();
 
@@ -30,7 +29,7 @@ private:
 
 	UFUNCTION()
 	void TakePointDamage(AActor* const DamagedActor, float Damage, AController* const InstigatedBy, FVector HitLocation, UPrimitiveComponent* const FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* const DamageType, AActor* const DamageCauser);
-		
+
 	void Die(AActor* const DeathSource);
 
 	UPROPERTY(EditDefaultsOnly, Category = "Health")

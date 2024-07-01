@@ -72,11 +72,11 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 
 		FHitResult Hit;
 		if (GetWorld()->LineTraceSingleByChannel(
-			Hit, 
-			GetMuzzleLocation(), 
-			TargetLocation, 
-			ECC_Bullet,
-			Params))
+				Hit,
+				GetMuzzleLocation(),
+				TargetLocation,
+				ECC_Bullet,
+				Params))
 		{
 			DrawDebugBox(GetWorld(), Hit.ImpactPoint, FVector(5.f), FColor::Red, false, 10.f);
 
