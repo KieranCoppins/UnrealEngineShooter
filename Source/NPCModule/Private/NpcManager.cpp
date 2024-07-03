@@ -38,6 +38,7 @@ void ANpcManager::RegisterController(AAIController* const Controller)
 
 bool ANpcManager::RequestZone(ANavZone& Zone, AAIController& Controller)
 {
+	RequestingControllers.Add(&Controller);
 	const int	NpcsInZone = GetNpcsInZone(Zone).Num();
 	const int32 ZoneIndex = NavZones.Find(&Zone);
 
@@ -86,6 +87,7 @@ bool ANpcManager::RequestZone(ANavZone& Zone, AAIController& Controller)
 		return true;
 	}
 
+	RequestingControllers.Remove(&Controller);
 	return false;
 }
 
@@ -98,7 +100,21 @@ bool ANpcManager::ShuffleNpc(ANavZone& Zone, const bool bPushUp)
 		return false;
 	}
 
-	AAIController* NpcToMove = NpcsInZone[FMath::RandRange(0, NpcsInZone.Num() - 1)];
+	TArray<AAIController*> AvailableNpcs;
+	for (AAIController* Npc : NpcsInZone)
+	{
+		if (!RequestingControllers.Contains(Npc))
+		{
+			AvailableNpcs.Add(Npc);
+		}
+	}
+
+	if (AvailableNpcs.Num() == 0)
+	{
+		return false;
+	}
+
+	AAIController* NpcToMove = AvailableNpcs[FMath::RandRange(0, AvailableNpcs.Num() - 1)];
 	const int32	   NextDirection = bPushUp ? 1 : -1;
 	const int32	   NextZoneIndex = ZoneIndex + NextDirection;
 	if (NextZoneIndex < 0 || NextZoneIndex >= NavZones.Num())
@@ -112,7 +128,7 @@ bool ANpcManager::ShuffleNpc(ANavZone& Zone, const bool bPushUp)
 void ANpcManager::AssignNpcToZone(AAIController& Controller, ANavZone& Zone)
 {
 	NpcZoneAssignment[&Controller] = &Zone;
-
+	RequestingControllers.Remove(&Controller);
 	Controller.OnDestroyed.AddDynamic(this, &ANpcManager::OnControllerDestroyed);
 }
 
@@ -162,7 +178,11 @@ ANavZone* ANpcManager::GetZoneForNpc(AAIController& Controller) const
 
 ANavZone* ANpcManager::GetNpcAssignedZone(AAIController& Controller) const
 {
-	return NpcZoneAssignment.at(&Controller);
+	if (NpcZoneAssignment.contains(&Controller))
+	{
+		return NpcZoneAssignment.at(&Controller);
+	}
+	return nullptr;
 }
 
 void ANpcManager::PostInitializeComponents()

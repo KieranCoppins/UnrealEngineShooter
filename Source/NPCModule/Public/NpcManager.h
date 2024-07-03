@@ -42,6 +42,7 @@ private:
 
 	TArray<ANavZone*>					NavZones;
 	TArray<AAIController*>				NpcControllers;
+	TArray<AAIController*>				RequestingControllers;
 	std::map<AAIController*, ANavZone*> NpcZoneAssignment;
 
 public:
