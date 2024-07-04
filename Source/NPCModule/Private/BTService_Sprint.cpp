@@ -19,7 +19,7 @@ void UBTService_Sprint::OnBecomeRelevant(UBehaviorTreeComponent& OwnerComp, uint
 	{
 		if (ABaseCharacter* const BaseCharacter = Cast<ABaseCharacter>(OwnerController->GetPawn()))
 		{
-			BaseCharacter->StartSprint(true);
+			BaseCharacter->Sprint(true);
 		}
 	}
 }
@@ -31,7 +31,7 @@ void UBTService_Sprint::OnCeaseRelevant(UBehaviorTreeComponent& OwnerComp, uint8
 	{
 		if (ABaseCharacter* const BaseCharacter = Cast<ABaseCharacter>(OwnerController->GetPawn()))
 		{
-			BaseCharacter->StartSprint(false);
+			BaseCharacter->Sprint(false);
 		}
 	}
 }

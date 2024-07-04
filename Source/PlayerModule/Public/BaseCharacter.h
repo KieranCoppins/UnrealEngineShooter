@@ -36,39 +36,6 @@ class PLAYERMODULE_API ABaseCharacter : public ACharacter
 	class UActorDamageComponent* DamageComponent;
 
 	//////////////////////////////////////////////////////////////////////////
-	// Input
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	class UInputMappingContext* DefaultMappingContext;
-
-	/** Jump Input Action */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* JumpAction;
-
-	/** Move Input Action */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* MoveAction;
-
-	/** Look Input Action */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* LookAction;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* AimAction;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* ShootAction;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* ReloadAction;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* EquipPrimaryAction;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	UInputAction* EquipSecondaryAction;
-
-	//////////////////////////////////////////////////////////////////////////
 	// State Data
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "State Data", meta = (AllowPrivateAccess = "true"))
@@ -109,6 +76,13 @@ public:
 
 	UAnimInstance* GetAnimInstance() const;
 
+	void Aim(const bool bAim);
+	bool Shoot(const FVector& Location);
+	void Reload();
+	void Sprint(const bool StartSprint);
+	void EquipPrimary();
+	void EquipSecondary();
+
 	UPROPERTY(BlueprintAssignable)
 	FOnWeaponEquipSignature OnWeaponEquip;
 
@@ -118,25 +92,8 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FOnWeaponDropSignature OnWeaponDrop;
 
-public:
-	void StartSprint(const bool StartSprint);
-
 protected:
-	void Move(const FInputActionValue& Value);
-	void Look(const FInputActionValue& Value);
-	void Aim(const FInputActionValue& Value);
-	void Shoot(const FInputActionValue& Value);
-	void Reload(const FInputActionValue& Value);
-
-	void Sprint(const FInputActionValue& Value);
-
-	void EquipPrimary(const FInputActionValue& Value);
-	void EquipSecondary(const FInputActionValue& Value);
-
 	virtual float InternalTakePointDamage(float Damage, FPointDamageEvent const& PointDamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
-
-	// APawn interface
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 	// To add mapping context
 	virtual void BeginPlay();

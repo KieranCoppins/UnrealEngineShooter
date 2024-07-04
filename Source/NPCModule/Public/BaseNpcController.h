@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AIController.h"
+#include "BaseCharacter.h"
 
 #include "BaseNpcController.generated.h"
 
@@ -19,8 +20,13 @@ public:
 	ABaseNpcController();
 
 	virtual void OnPossess(APawn* InPawn) override;
+	virtual void UpdateControlRotation(float DeltaTime, bool bUpdatePawn) override;
+
+	bool ShootAt(const FVector& Location);
 
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "NPC")
 	class UBehaviorTree* BehaviourTree;
+
+	ABaseCharacter* ControlledCharacter;
 };

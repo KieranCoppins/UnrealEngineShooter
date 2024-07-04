@@ -70,6 +70,8 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 			ParentPawn->AddControllerPitchInput(-WeaponData.Kick);
 		}
 
+		DrawDebugLine(GetWorld(), GetMuzzleLocation(), TargetLocation, FColor::Green, false, 10.f, 0, 1.f);
+
 		FHitResult Hit;
 		if (GetWorld()->LineTraceSingleByChannel(
 				Hit,
