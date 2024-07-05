@@ -6,6 +6,8 @@
 #include "AIController.h"
 #include "BaseCharacter.h"
 
+#include "BehaviorTree/BlackboardComponent.h"
+
 #include "BaseNpcController.generated.h"
 
 /**
@@ -25,6 +27,11 @@ public:
 	bool ShootAt(const FVector& Location);
 
 private:
+	UFUNCTION()
+	void OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
+
+	void SetTarget(AActor* const Actor);
+
 	UPROPERTY(EditDefaultsOnly, Category = "NPC")
 	class UBehaviorTree* BehaviourTree;
 

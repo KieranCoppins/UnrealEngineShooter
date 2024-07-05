@@ -1,10 +1,10 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "BaseNpcController.h"
-#include "BehaviorTree/BlackboardComponent.h"
 #include "BehaviorTree/BehaviorTree.h"
 #include "Perception/AIPerceptionComponent.h"
 #include "NpcManager.h"
+#include "Perception/AISense_Sight.h"
 
 ABaseNpcController::ABaseNpcController()
 {
@@ -24,6 +24,11 @@ void ABaseNpcController::OnPossess(APawn* InPawn)
 	if (ABaseCharacter* PossessedCharacter = Cast<ABaseCharacter>(InPawn))
 	{
 		ControlledCharacter = PossessedCharacter;
+	}
+
+	if (PerceptionComponent)
+	{
+		PerceptionComponent->OnTargetPerceptionUpdated.AddDynamic(this, &ABaseNpcController::OnTargetPerceptionUpdated);
 	}
 
 	RunBehaviorTree(BehaviourTree);
@@ -69,4 +74,33 @@ bool ABaseNpcController::ShootAt(const FVector& Location)
 		return ControlledCharacter->Shoot(Location);
 	}
 	return false;
+}
+
+void ABaseNpcController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
+{
+	if (!Actor)
+	{
+		return;
+	}
+
+	if (Stimulus.Type == UAISense::GetSenseID<UAISense_Sight>())
+	{
+		if (Stimulus.WasSuccessfullySensed())
+		{
+			SetTarget(Actor);
+		}
+		else
+		{
+			SetTarget(nullptr);
+		}
+	}
+}
+
+void ABaseNpcController::SetTarget(AActor* const Actor)
+{
+	if (UBlackboardComponent* BlackboardComponent = BrainComponent->GetBlackboardComponent())
+	{
+		// Is this good? Do we want to set blackboard values within the controller?
+		BlackboardComponent->SetValueAsObject("EnemyTargetActor", Actor);
+	}
 }
