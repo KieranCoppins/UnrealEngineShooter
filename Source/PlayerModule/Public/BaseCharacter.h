@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
+#include "Components/SplineComponent.h"
 
 #include "WeaponBase.h"
 #include "ActorDamageComponent.h"
@@ -74,6 +75,8 @@ public:
 	AWeaponBase* GetWeaponInSocket(const FName& SocketName) const;
 	const FName& GetSocketNameForWeapon(const AWeaponBase& Weapon) const;
 
+	USplineComponent* GetPathSpline() const;
+
 	UAnimInstance* GetAnimInstance() const;
 
 	void Aim(const bool bAim);
@@ -132,6 +135,11 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Camera")
 	float AimingSpringArmLength = 100.f;
+
+	//////////////////////////////////////////////////////////////////////////
+	// AI
+	UPROPERTY(EditInstanceOnly, Category = AI)
+	AActor* PathSplineActor;
 
 private:
 	UFUNCTION()

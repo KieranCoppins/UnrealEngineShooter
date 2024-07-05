@@ -31,7 +31,7 @@ void ABaseNpcController::OnPossess(APawn* InPawn)
 
 void ABaseNpcController::UpdateControlRotation(float DeltaTime, bool bUpdatePawn)
 {
-	// Using unreal's base impl but removing the pitch check, if I set focal point using a vector, I want it to look at the vector!
+	// Using Unreal's base impl but removing the pitch check, if I set focal point using a vector, I want it to look at the vector!
 	APawn* const MyPawn = GetPawn();
 	if (MyPawn)
 	{

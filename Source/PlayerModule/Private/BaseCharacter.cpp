@@ -242,6 +242,15 @@ const FName& ABaseCharacter::GetSocketNameForWeapon(const AWeaponBase& Weapon) c
 	}
 }
 
+USplineComponent* ABaseCharacter::GetPathSpline() const
+{
+	if (PathSplineActor)
+	{
+		return PathSplineActor->FindComponentByClass<USplineComponent>();
+	}
+	return nullptr;
+}
+
 UAnimInstance* ABaseCharacter::GetAnimInstance() const
 {
 	if (USkeletalMeshComponent* const MeshPtr = GetMesh())
