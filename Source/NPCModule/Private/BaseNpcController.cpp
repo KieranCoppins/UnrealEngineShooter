@@ -67,6 +67,11 @@ void ABaseNpcController::UpdateControlRotation(float DeltaTime, bool bUpdatePawn
 	}
 }
 
+void ABaseNpcController::SetGenericTeamId(const FGenericTeamId& NewTeamID)
+{
+	TeamId = (EGameTeam)NewTeamID.GetId();
+}
+
 bool ABaseNpcController::ShootAt(const FVector& Location)
 {
 	if (ControlledCharacter)

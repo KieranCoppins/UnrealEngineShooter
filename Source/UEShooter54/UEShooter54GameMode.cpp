@@ -2,14 +2,17 @@
 
 #include "UEShooter54GameMode.h"
 #include "UEShooter54Character.h"
+#include "NpcSettings.h"
+#include "GenericTeamAgentInterface.h"
 #include "UObject/ConstructorHelpers.h"
 
 AUEShooter54GameMode::AUEShooter54GameMode()
 {
-	// set default pawn class to our Blueprinted character
-	static ConstructorHelpers::FClassFinder<APawn> PlayerPawnBPClass(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter"));
-	if (PlayerPawnBPClass.Class != NULL)
-	{
-		DefaultPawnClass = PlayerPawnBPClass.Class;
-	}
+}
+
+void AUEShooter54GameMode::StartPlay()
+{
+	Super::StartPlay();
+
+	FGenericTeamId::SetAttitudeSolver(&UNpcSettings::GetAttitude);
 }

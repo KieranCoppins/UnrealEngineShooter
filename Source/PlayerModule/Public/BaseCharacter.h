@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
 #include "Components/SplineComponent.h"
+#include "GenericTeamAgentInterface.h"
+#include "GameTeam.h"
 
 #include "WeaponBase.h"
 #include "ActorDamageComponent.h"
@@ -20,7 +22,7 @@ class UInputAction;
 struct FInputActionValue;
 
 UCLASS(config = Game)
-class PLAYERMODULE_API ABaseCharacter : public ACharacter
+class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAgentInterface
 {
 	GENERATED_BODY()
 
@@ -54,6 +56,15 @@ class PLAYERMODULE_API ABaseCharacter : public ACharacter
 public:
 	ABaseCharacter();
 
+	//////////////////////////////////////////////////////////////////////////
+	// IGenericTeamAgentInterface Impl
+
+	virtual void		   SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
+	virtual FGenericTeamId GetGenericTeamId() const override { return uint8(TeamId); }
+
+	//////////////////////////////////////////////////////////////////////////
+	// UFUNCTIONS
+
 	UFUNCTION(BlueprintCallable)
 	void PickUpWeapon(AWeaponBase* const Weapon) const;
 
@@ -79,12 +90,18 @@ public:
 
 	UAnimInstance* GetAnimInstance() const;
 
+	//////////////////////////////////////////////////////////////////////////
+	// Interactions
+
 	void Aim(const bool bAim);
 	bool Shoot(const FVector& Location);
 	void Reload();
 	void Sprint(const bool StartSprint);
 	void EquipPrimary();
 	void EquipSecondary();
+
+	//////////////////////////////////////////////////////////////////////////
+	// Weapon Events
 
 	UPROPERTY(BlueprintAssignable)
 	FOnWeaponEquipSignature OnWeaponEquip;
@@ -138,8 +155,12 @@ protected:
 
 	//////////////////////////////////////////////////////////////////////////
 	// AI
+
 	UPROPERTY(EditInstanceOnly, Category = AI)
 	AActor* PathSplineActor;
+
+	UPROPERTY(EditAnywhere, Category = AI)
+	EGameTeam TeamId;
 
 private:
 	UFUNCTION()

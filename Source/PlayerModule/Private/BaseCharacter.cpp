@@ -50,6 +50,11 @@ ABaseCharacter::ABaseCharacter()
 	DamageComponent = CreateDefaultSubobject<UActorDamageComponent>(TEXT("DamageComponent"));
 }
 
+void ABaseCharacter::SetGenericTeamId(const FGenericTeamId& NewTeamID)
+{
+	TeamId = (EGameTeam)NewTeamID.GetId();
+}
+
 void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 {
 	if (Weapon == nullptr)

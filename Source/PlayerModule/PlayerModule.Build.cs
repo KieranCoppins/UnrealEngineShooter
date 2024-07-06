@@ -8,13 +8,18 @@ public class PlayerModule : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-        PrivateDependencyModuleNames.AddRange(new string[] {
+        PublicDependencyModuleNames.AddRange(new string[] {
             "Core",
             "CoreUObject",
             "Engine",
             "InputCore",
             "EnhancedInput",
+            "AIModule",
             "WeaponsModule",
+            "TeamsModule"
+            });
+
+        PrivateDependencyModuleNames.AddRange(new string[] {
             "UtilitiesModule"
             });
     }

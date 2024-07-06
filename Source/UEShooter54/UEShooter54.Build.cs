@@ -14,8 +14,10 @@ public class UEShooter54 : ModuleRules
             "Engine",
             "InputCore",
             "EnhancedInput",
+            "AIModule",
             "PlayerModule",
-            "WeaponsModule"
+            "WeaponsModule",
+            "NPCModule",
             });
     }
 }

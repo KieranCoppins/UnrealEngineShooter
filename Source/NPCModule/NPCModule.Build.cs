@@ -8,12 +8,17 @@ public class NPCModule : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-        PrivateDependencyModuleNames.AddRange(new string[] {
+        PublicDependencyModuleNames.AddRange(new string[] {
             "Core",
             "CoreUObject",
             "Engine",
-            "NavigationSystem",
+            "AIModule",
             "PlayerModule",
+            "TeamsModule"
+        });
+
+        PrivateDependencyModuleNames.AddRange(new string[] {
+            "NavigationSystem",
             "WeaponsModule",
             });
     }

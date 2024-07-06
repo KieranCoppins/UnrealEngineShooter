@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "AIController.h"
 #include "BaseCharacter.h"
+#include "GameTeam.h"
 
 #include "BehaviorTree/BlackboardComponent.h"
 
@@ -24,6 +25,9 @@ public:
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void UpdateControlRotation(float DeltaTime, bool bUpdatePawn) override;
 
+	virtual void		   SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
+	virtual FGenericTeamId GetGenericTeamId() const override { return uint8(TeamId); }
+
 	bool ShootAt(const FVector& Location);
 
 private:
@@ -34,6 +38,9 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, Category = "NPC")
 	class UBehaviorTree* BehaviourTree;
+
+	UPROPERTY(EditAnywhere, Category = "NPC")
+	EGameTeam TeamId;
 
 	ABaseCharacter* ControlledCharacter;
 };
