@@ -55,6 +55,48 @@ void ABaseCharacter::SetGenericTeamId(const FGenericTeamId& NewTeamID)
 	TeamId = (EGameTeam)NewTeamID.GetId();
 }
 
+UAISense_Sight::EVisibilityResult ABaseCharacter::CanBeSeenFrom(const FCanBeSeenFromContext& Context, FVector& OutSeenLocation, int32& OutNumberOfLoSChecksPerformed, int32& OutNumberOfAsyncLosCheckRequested, float& OutSightStrength, int32* UserData, const FOnPendingVisibilityQueryProcessedDelegate* Delegate)
+{
+	if (Context.IgnoreActor == this)
+	{
+		return UAISense_Sight::EVisibilityResult::NotVisible;
+	}
+
+	if (Context.ObserverLocation.Equals(GetActorLocation(), 1e-3f))
+	{
+		return UAISense_Sight::EVisibilityResult::Visible;
+	}
+
+	if (USkeletalMeshComponent* const Skeleton = GetMesh())
+	{
+		FVector TargetLocation;
+		if (IsInCombat())
+		{
+			// Do a LoS check to the head
+			TargetLocation = Skeleton->GetBoneLocation(TEXT("head"));
+		}
+		else
+		{
+			// Do a LoS check to the chest
+			TargetLocation = Skeleton->GetBoneLocation(TEXT("spine_05"));
+		}
+		FHitResult			  LoSResult;
+		FCollisionQueryParams Params;
+		Params.AddIgnoredActor(Context.IgnoreActor);
+
+		OutNumberOfLoSChecksPerformed++;
+		if (GetWorld()->LineTraceSingleByChannel(LoSResult, Context.ObserverLocation, TargetLocation, ECC_Bullet, Params))
+		{
+			if (LoSResult.GetActor() == this)
+			{
+				OutSeenLocation = LoSResult.ImpactPoint;
+				return UAISense_Sight::EVisibilityResult::Visible;
+			}
+		}
+	}
+	return UAISense_Sight::EVisibilityResult::NotVisible;
+}
+
 void ABaseCharacter::GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRotation) const
 {
 	if (USkeletalMeshComponent* const Skeleton = GetMesh())
@@ -222,6 +264,16 @@ void ABaseCharacter::AnimMontageFinished(UAnimMontage* Montage, bool bInterrupte
 	}
 }
 
+float ABaseCharacter::GetRunSpeed() const
+{
+	return IsInCombat() ? CombatRunSpeed : BaseRunSpeed;
+}
+
+float ABaseCharacter::GetWalkSpeed() const
+{
+	return IsInCombat() ? CombatWalkSpeed : BaseWalkSpeed;
+}
+
 void ABaseCharacter::OnDeath(AActor* const DeathSource)
 {
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
@@ -293,7 +345,7 @@ void ABaseCharacter::Aim(const bool bAim)
 	else
 	{
 		DesiredSpringArmLength = DefaultSpringArmLength;
-		GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
+		GetCharacterMovement()->MaxWalkSpeed = GetWalkSpeed();
 	}
 }
 
@@ -331,7 +383,7 @@ void ABaseCharacter::Sprint(const bool StartSprint)
 {
 	if (UCharacterMovementComponent* const MovementComponent = GetCharacterMovement())
 	{
-		MovementComponent->MaxWalkSpeed = StartSprint ? BaseRunSpeed : BaseWalkSpeed;
+		MovementComponent->MaxWalkSpeed = StartSprint ? GetRunSpeed() : GetWalkSpeed();
 	}
 }
 

@@ -43,6 +43,9 @@ void ABasePlayerController::SetupInputComponent()
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ABasePlayerController::Look);
 
+		// Sprinting
+		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Triggered, this, &ABasePlayerController::Sprint);
+
 		// Aiming
 		EnhancedInputComponent->BindAction(AimAction, ETriggerEvent::Triggered, this, &ABasePlayerController::Aim);
 
@@ -165,7 +168,7 @@ void ABasePlayerController::Sprint(const FInputActionValue& Value)
 {
 	if (PossessedCharacter)
 	{
-		PossessedCharacter->Sprint(Value.Get<float>() > 0.5f);
+		PossessedCharacter->Sprint(Value.Get<bool>());
 	}
 }
 

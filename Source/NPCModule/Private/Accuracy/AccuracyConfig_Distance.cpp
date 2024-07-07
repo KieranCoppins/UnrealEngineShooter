@@ -16,8 +16,6 @@ float UAccuracyConfig_Distance::CalculateAccuracy() const
 				float DistanceToTarget = FVector::Distance(
 					OwnerActor->GetActorLocation(),
 					TargetActor->GetActorLocation());
-
-				UE_LOG(LogTemp, Display, TEXT("Distance to target: %f"), DistanceToTarget);
 				return DistanceToAccuracyCurve->GetFloatValue(DistanceToTarget);
 			}
 		}

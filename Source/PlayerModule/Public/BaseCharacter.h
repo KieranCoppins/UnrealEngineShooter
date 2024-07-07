@@ -8,6 +8,7 @@
 #include "Components/SplineComponent.h"
 #include "GenericTeamAgentInterface.h"
 #include "GameTeam.h"
+#include "Perception/AISightTargetInterface.h"
 
 #include "WeaponBase.h"
 #include "ActorDamageComponent.h"
@@ -22,7 +23,7 @@ class UInputAction;
 struct FInputActionValue;
 
 UCLASS(config = Game)
-class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAgentInterface
+class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAgentInterface, public IAISightTargetInterface
 {
 	GENERATED_BODY()
 
@@ -62,7 +63,10 @@ public:
 	virtual void		   SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
 	virtual FGenericTeamId GetGenericTeamId() const override { return uint8(TeamId); }
 
-	virtual void GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRotation) const override;
+	//////////////////////////////////////////////////////////////////////////
+	// IAISightTargetInterface Imp
+
+	virtual UAISense_Sight::EVisibilityResult CanBeSeenFrom(const FCanBeSeenFromContext& Context, FVector& OutSeenLocation, int32& OutNumberOfLoSChecksPerformed, int32& OutNumberOfAsyncLosCheckRequested, float& OutSightStrength, int32* UserData = nullptr, const FOnPendingVisibilityQueryProcessedDelegate* Delegate = nullptr) override;
 
 	//////////////////////////////////////////////////////////////////////////
 	// UFUNCTIONS
@@ -75,6 +79,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintPure = false, meta = (ExpandBoolAsExecs = "ReturnValue"))
 	bool TryGetWeaponInSocket(AWeaponBase*& OutWeapon, FName SocketName) const;
+
+	UFUNCTION(BlueprintCallable)
+	void SetInCombat(const bool InCombat) { bInCombat = InCombat; }
 
 	//////////////////////////////////////////////////////////////////////////
 	// Getters
@@ -91,6 +98,8 @@ public:
 	USplineComponent* GetPathSpline() const;
 
 	UAnimInstance* GetAnimInstance() const;
+
+	virtual void GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRotation) const override;
 
 	//////////////////////////////////////////////////////////////////////////
 	// Interactions
@@ -170,6 +179,9 @@ private:
 
 	UFUNCTION()
 	void AnimMontageFinished(UAnimMontage* Montage, bool bInterrupted);
+
+	float GetRunSpeed() const;
+	float GetWalkSpeed() const;
 
 	void OnDeath(AActor* const DeathSource);
 
