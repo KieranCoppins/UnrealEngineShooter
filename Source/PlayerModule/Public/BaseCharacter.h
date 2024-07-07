@@ -62,6 +62,8 @@ public:
 	virtual void		   SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
 	virtual FGenericTeamId GetGenericTeamId() const override { return uint8(TeamId); }
 
+	virtual void GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRotation) const override;
+
 	//////////////////////////////////////////////////////////////////////////
 	// UFUNCTIONS
 

@@ -48,7 +48,7 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 	WorldLocation = OwningPawn->GetActorLocation();
 
 	// Get our base aim rotation and convert it to local space
-	LocalAimRotation = (OwningPawn->GetBaseAimRotation() + OwningPawn->GetActorRotation().GetInverse());
+	LocalAimRotation = (OwningPawn->GetControlRotation() + OwningPawn->GetActorRotation().GetInverse());
 	LocalAimRotation = FRotator(
 		FMath::UnwindDegrees(LocalAimRotation.Pitch),
 		FMath::UnwindDegrees(LocalAimRotation.Yaw),

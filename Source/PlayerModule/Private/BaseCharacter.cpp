@@ -55,6 +55,23 @@ void ABaseCharacter::SetGenericTeamId(const FGenericTeamId& NewTeamID)
 	TeamId = (EGameTeam)NewTeamID.GetId();
 }
 
+void ABaseCharacter::GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRotation) const
+{
+	if (USkeletalMeshComponent* const Skeleton = GetMesh())
+	{
+		FTransform HeadTransform = Skeleton->GetBoneTransform(TEXT("head"), ERelativeTransformSpace::RTS_World);
+		OutLocation = HeadTransform.GetLocation();
+		FRotator HeadRotation = HeadTransform.GetRotation().GetRightVector().ToOrientationRotator();
+		HeadRotation.Pitch = 0.f;
+		OutRotation = HeadRotation;
+	}
+	else
+	{
+		OutLocation = GetActorLocation();
+		OutRotation = GetActorRotation();
+	}
+}
+
 void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 {
 	if (Weapon == nullptr)

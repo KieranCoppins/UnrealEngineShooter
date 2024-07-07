@@ -10,6 +10,7 @@ ABaseNpcController::ABaseNpcController()
 {
 	BrainComponent = CreateDefaultSubobject<UBehaviorTreeComponent>(TEXT("BehaviourTreeComponent"));
 	PerceptionComponent = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("PerceptionComponent"));
+	AccuracyComponent = CreateDefaultSubobject<UNpcAccuracyComponent>(TEXT("AccuracyComponent"));
 }
 
 void ABaseNpcController::OnPossess(APawn* InPawn)
@@ -79,6 +80,15 @@ bool ABaseNpcController::ShootAt(const FVector& Location)
 		return ControlledCharacter->Shoot(Location);
 	}
 	return false;
+}
+
+AActor* ABaseNpcController::GetTarget() const
+{
+	if (UBlackboardComponent* BlackboardComponent = BrainComponent->GetBlackboardComponent())
+	{
+		return Cast<AActor>(BlackboardComponent->GetValueAsObject("EnemyTargetActor"));
+	}
+	return nullptr;
 }
 
 void ABaseNpcController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)

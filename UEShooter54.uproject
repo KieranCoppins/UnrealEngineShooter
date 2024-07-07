@@ -40,7 +40,8 @@
 			"AdditionalDependencies": [
 				"Engine",
 				"AIModule",
-				"DeveloperSettings"
+				"DeveloperSettings",
+				"CoreUObject"
 			]
 		},
 		{

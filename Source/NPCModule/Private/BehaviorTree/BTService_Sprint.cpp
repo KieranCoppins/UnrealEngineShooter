@@ -1,6 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "BTService_Sprint.h"
+#include "BehaviorTree/BTService_Sprint.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
 #include "AIController.h"
 #include "BaseCharacter.h"

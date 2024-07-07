@@ -1,6 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "BTTask_RequestZone.h"
+#include "BehaviorTree/BTTask_RequestZone.h"
 #include "NavZone.h"
 #include "NpcManager.h"
 #include "AIController.h"

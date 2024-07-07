@@ -6,6 +6,7 @@
 #include "AIController.h"
 #include "BaseCharacter.h"
 #include "GameTeam.h"
+#include "Accuracy/NpcAccuracyComponent.h"
 
 #include "BehaviorTree/BlackboardComponent.h"
 
@@ -30,6 +31,10 @@ public:
 
 	bool ShootAt(const FVector& Location);
 
+	const UNpcAccuracyComponent* GetAccuracyComponent() const { return AccuracyComponent; }
+
+	AActor* GetTarget() const;
+
 private:
 	UFUNCTION()
 	void OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
@@ -38,6 +43,9 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, Category = "NPC")
 	class UBehaviorTree* BehaviourTree;
+
+	UPROPERTY(EditDefaultsOnly, Category = "NPC")
+	UNpcAccuracyComponent* AccuracyComponent;
 
 	UPROPERTY(EditAnywhere, Category = "NPC")
 	EGameTeam TeamId;
