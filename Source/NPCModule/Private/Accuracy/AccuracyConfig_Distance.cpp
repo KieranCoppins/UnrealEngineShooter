@@ -5,8 +5,9 @@
 
 float UAccuracyConfig_Distance::CalculateAccuracy() const
 {
-	ensure(DistanceToAccuracyCurve);
-	ensure(OwnerComponent);
+	check(DistanceToAccuracyCurve);
+	check(OwnerComponent);
+
 	if (AActor* const OwnerActor = OwnerComponent->GetOwner())
 	{
 		if (ABaseNpcController* const OwnerController = Cast<ABaseNpcController>(OwnerActor->GetInstigatorController()))

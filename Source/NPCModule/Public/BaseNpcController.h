@@ -9,6 +9,7 @@
 #include "Accuracy/NpcAccuracyComponent.h"
 
 #include "BehaviorTree/BlackboardComponent.h"
+#include "BehaviorTree/BlackboardAssetProvider.h"
 
 #include "BaseNpcController.generated.h"
 
@@ -16,7 +17,7 @@
  *
  */
 UCLASS()
-class NPCMODULE_API ABaseNpcController : public AAIController
+class NPCMODULE_API ABaseNpcController : public AAIController, public IBlackboardAssetProvider
 {
 	GENERATED_BODY()
 
@@ -36,10 +37,20 @@ public:
 	AActor* GetTarget() const;
 
 private:
+	//////////////////////////////////////////////////////////////////////////
+	// Events
+
 	UFUNCTION()
 	void OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
 
-	void SetTarget(AActor* const Actor);
+	UFUNCTION()
+	void OnWeaponEquipped(AWeaponBase* Weapon);
+
+	UFUNCTION()
+	void OnWeaponUnEquipped(AWeaponBase* Weapon);
+
+	//////////////////////////////////////////////////////////////////////////
+	// Components
 
 	UPROPERTY(EditDefaultsOnly, Category = "NPC")
 	class UBehaviorTree* BehaviourTree;
@@ -47,8 +58,27 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "NPC")
 	UNpcAccuracyComponent* AccuracyComponent;
 
+	//////////////////////////////////////////////////////////////////////////
+	// Blackboard Keys
+
+	UPROPERTY(EditAnywhere, Category = "NPC|Blackboard")
+	FBlackboardKeySelector EnemyTargetActorKey;
+
+	UPROPERTY(EditAnywhere, Category = "NPC|Blackboard")
+	FBlackboardKeySelector EquippedWeaponKey;
+
+	//////////////////////////////////////////////////////////////////////////
+	// Properties
+
 	UPROPERTY(EditAnywhere, Category = "NPC")
 	EGameTeam TeamId;
+
+	//////////////////////////////////////////////////////////////////////////
+	// IBlackboardAssetProvider Impl
+
+	virtual UBlackboardData* GetBlackboardAsset() const override;
+
+	void SetTarget(AActor* const Actor);
 
 	ABaseCharacter* ControlledCharacter;
 };

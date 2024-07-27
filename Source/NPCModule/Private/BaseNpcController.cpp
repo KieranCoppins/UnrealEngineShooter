@@ -11,6 +11,9 @@ ABaseNpcController::ABaseNpcController()
 	BrainComponent = CreateDefaultSubobject<UBehaviorTreeComponent>(TEXT("BehaviourTreeComponent"));
 	PerceptionComponent = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("PerceptionComponent"));
 	AccuracyComponent = CreateDefaultSubobject<UNpcAccuracyComponent>(TEXT("AccuracyComponent"));
+
+	EquippedWeaponKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, EquippedWeaponKey), AWeaponBase::StaticClass());
+	EnemyTargetActorKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, EnemyTargetActorKey), AActor::StaticClass());
 }
 
 void ABaseNpcController::OnPossess(APawn* InPawn)
@@ -25,6 +28,11 @@ void ABaseNpcController::OnPossess(APawn* InPawn)
 	if (ABaseCharacter* PossessedCharacter = Cast<ABaseCharacter>(InPawn))
 	{
 		ControlledCharacter = PossessedCharacter;
+
+		// Subscribe to character events
+		PossessedCharacter->OnWeaponEquip.AddDynamic(this, &ABaseNpcController::OnWeaponEquipped);
+		PossessedCharacter->OnWeaponHoster.AddDynamic(this, &ABaseNpcController::OnWeaponUnEquipped);
+		PossessedCharacter->OnWeaponDrop.AddDynamic(this, &ABaseNpcController::OnWeaponUnEquipped);
 	}
 
 	if (PerceptionComponent)
@@ -84,9 +92,9 @@ bool ABaseNpcController::ShootAt(const FVector& Location)
 
 AActor* ABaseNpcController::GetTarget() const
 {
-	if (UBlackboardComponent* BlackboardComponent = BrainComponent->GetBlackboardComponent())
+	if (Blackboard)
 	{
-		return Cast<AActor>(BlackboardComponent->GetValueAsObject("EnemyTargetActor"));
+		return Cast<AActor>(Blackboard->GetValueAsObject(EnemyTargetActorKey.SelectedKeyName));
 	}
 	return nullptr;
 }
@@ -111,11 +119,36 @@ void ABaseNpcController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus St
 	}
 }
 
+void ABaseNpcController::OnWeaponEquipped(AWeaponBase* Weapon)
+{
+	if (Blackboard)
+	{
+		Blackboard->SetValueAsObject(EquippedWeaponKey.SelectedKeyName, Weapon);
+	}
+}
+
+void ABaseNpcController::OnWeaponUnEquipped(AWeaponBase* Weapon)
+{
+	if (Blackboard)
+	{
+		Blackboard->SetValueAsObject(EquippedWeaponKey.SelectedKeyName, nullptr);
+	}
+}
+
+UBlackboardData* ABaseNpcController::GetBlackboardAsset() const
+{
+	if (BehaviourTree && BehaviourTree->BlackboardAsset)
+	{
+		return BehaviourTree->BlackboardAsset;
+	}
+
+	return nullptr;
+}
+
 void ABaseNpcController::SetTarget(AActor* const Actor)
 {
-	if (UBlackboardComponent* BlackboardComponent = BrainComponent->GetBlackboardComponent())
+	if (Blackboard)
 	{
-		// Is this good? Do we want to set blackboard values within the controller?
-		BlackboardComponent->SetValueAsObject("EnemyTargetActor", Actor);
+		Blackboard->SetValueAsObject(EnemyTargetActorKey.SelectedKeyName, Actor);
 	}
 }
