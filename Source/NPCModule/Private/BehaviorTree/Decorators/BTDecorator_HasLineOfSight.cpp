@@ -1,0 +1,72 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#include "BehaviorTree/Decorators/BTDecorator_HasLineOfSight.h"
+#include "BehaviorTree/BlackboardComponent.h"
+#include "BehaviorTree/Blackboard/BlackboardKeyType_Vector.h"
+#include "BehaviorTree/Blackboard/BlackboardKeyType_Object.h"
+#include "AIController.h"
+
+UBTDecorator_HasLineOfSight::UBTDecorator_HasLineOfSight()
+{
+	NodeName = TEXT("Line Of Sight");
+	BlackboardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, BlackboardKey), AActor::StaticClass());
+	BlackboardKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, BlackboardKey));
+}
+
+bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) const
+{
+	check(OwnerComp.GetAIOwner());
+
+	const UBlackboardComponent* const BlackboardComp = OwnerComp.GetBlackboardComponent();
+	const AActor* const				  OwnerActor = OwnerComp.GetAIOwner()->GetPawn();
+
+	if (ensureAlways(BlackboardComp) && ensureAlways(OwnerActor))
+	{
+		FVector		  TargetLocation = FVector::ZeroVector;
+		const AActor* TargetActor = nullptr;
+		if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Vector::StaticClass())
+		{
+			TargetLocation = BlackboardComp->GetValueAsVector(BlackboardKey.SelectedKeyName);
+		}
+		else if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass())
+		{
+			TargetActor = Cast<AActor>(BlackboardComp->GetValueAsObject(BlackboardKey.SelectedKeyName));
+			if (ensureAlways(TargetActor))
+			{
+				TargetLocation = TargetActor->GetActorLocation();
+			}
+			else
+			{
+				return false;
+			}
+		}
+		else
+		{
+			return false;
+		}
+
+		FHitResult			  HitResult;
+		FCollisionQueryParams CollisionParams = FCollisionQueryParams::DefaultQueryParam;
+		CollisionParams.AddIgnoredActor(OwnerActor);
+
+		if (GetWorld()->LineTraceSingleByChannel(HitResult, OwnerActor->GetActorLocation(), TargetLocation, ECC_Visibility, CollisionParams))
+		{
+			// If we hit the actor then we should count that as having line of sight
+			if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass() && HitResult.GetActor() == TargetActor)
+			{
+				if (HitResult.GetActor() == TargetActor)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+		return true;
+	}
+	return false;
+}
+
+FString UBTDecorator_HasLineOfSight::GetStaticDescription() const
+{
+	return FString::Printf(TEXT("%s line of sight to %s"), IsInversed() ? TEXT("Does not have") : TEXT("Has"), *BlackboardKey.SelectedKeyName.ToString());
+}

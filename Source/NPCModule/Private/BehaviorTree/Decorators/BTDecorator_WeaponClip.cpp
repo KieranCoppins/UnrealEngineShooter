@@ -1,6 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "BehaviorTree/BTDecorator_WeaponClip.h"
+#include "BehaviorTree/Decorators/BTDecorator_WeaponClip.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "WeaponBase.h"
 

@@ -83,9 +83,26 @@ void ABaseNpcController::SetGenericTeamId(const FGenericTeamId& NewTeamID)
 
 bool ABaseNpcController::ShootAt(const FVector& Location)
 {
-	if (ControlledCharacter)
+	if (ensureAlways(ControlledCharacter) && ensureAlways(AccuracyComponent))
 	{
-		return ControlledCharacter->Shoot(Location);
+		const FVector2D RandomCirclePoint = FMath::RandPointInCircle(AccuracyComponent->GetAccuracy());
+		const FVector	TargetDirection = (Location - ControlledCharacter->GetActorLocation()).GetSafeNormal();
+
+		// Transform RandomCirclePoint so that it's in the same plane as the target direction
+		FVector TransformedPoint = FVector(TargetDirection.X * RandomCirclePoint.X, TargetDirection.Y * RandomCirclePoint.X, RandomCirclePoint.Y);
+		TransformedPoint = TransformedPoint.RotateAngleAxis(90.f, FVector::UpVector);
+
+		// Shoot past the location to account for character depth
+		return ControlledCharacter->Shoot(Location + (TargetDirection * 50.f) + TransformedPoint);
+	}
+	return false;
+}
+
+bool ABaseNpcController::Reload()
+{
+	if (ensureAlways(ControlledCharacter))
+	{
+		return ControlledCharacter->Reload();
 	}
 	return false;
 }

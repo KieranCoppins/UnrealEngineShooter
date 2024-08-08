@@ -30,11 +30,15 @@ public:
 	virtual void		   SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
 	virtual FGenericTeamId GetGenericTeamId() const override { return uint8(TeamId); }
 
-	bool ShootAt(const FVector& Location);
-
 	const UNpcAccuracyComponent* GetAccuracyComponent() const { return AccuracyComponent; }
 
 	AActor* GetTarget() const;
+
+	//////////////////////////////////////////////////////////////////////////
+	// Controls
+
+	bool ShootAt(const FVector& Location);
+	bool Reload();
 
 private:
 	//////////////////////////////////////////////////////////////////////////

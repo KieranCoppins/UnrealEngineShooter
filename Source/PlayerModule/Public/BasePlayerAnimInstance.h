@@ -106,7 +106,9 @@ public:
 private:
 	const APawn*					   OwningPawn;
 	const UCharacterMovementComponent* MovementComponent;
-	const ABaseCharacter*			   PlayerCharacter;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player Data", meta = (AllowPrivateAccess = "true"))
+	const ABaseCharacter* PlayerCharacter;
 };
 
 /**

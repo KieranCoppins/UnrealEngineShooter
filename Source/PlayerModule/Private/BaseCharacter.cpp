@@ -13,6 +13,8 @@
 #include "Engine/SkeletalMeshSocket.h"
 #include "Engine/DamageEvents.h"
 #include "CollisionChannels.h"
+#include "Kismet/GameplayStatics.h"
+#include "UEShooter54GameState.h"
 
 //////////////////////////////////////////////////////////////////////////
 // ABaseCharacter
@@ -178,15 +180,27 @@ bool ABaseCharacter::TryGetWeaponInSocket(AWeaponBase*& OutWeapon, const FName S
 	return false;
 }
 
+void ABaseCharacter::SetCombatMode(ECombatMode NewCombatMode)
+{
+	if (AUEShooter54GameState* const GameState = Cast<AUEShooter54GameState>(UGameplayStatics::GetGameState(GetWorld())))
+	{
+		GameState->SetCombatMode(NewCombatMode);
+	}
+}
+
+const bool ABaseCharacter::IsInCombat() const
+{
+	if (AUEShooter54GameState* const GameState = Cast<AUEShooter54GameState>(UGameplayStatics::GetGameState(GetWorld())))
+	{
+		return GameState->GetCombatMode() == ECombatMode::Combat;
+	}
+
+	return false;
+}
+
 void ABaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
-	if (UAnimInstance* const AnimInstance = GetAnimInstance())
-	{
-		AnimInstance->OnMontageStarted.AddDynamic(this, &ABaseCharacter::AnimMontageStarted);
-		AnimInstance->OnMontageEnded.AddDynamic(this, &ABaseCharacter::AnimMontageFinished);
-	}
 
 	if (DamageComponent)
 	{
@@ -244,24 +258,6 @@ void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& Sock
 {
 	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	Weapon.AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
-}
-
-void ABaseCharacter::AnimMontageStarted(UAnimMontage* Montage)
-{
-}
-
-void ABaseCharacter::AnimMontageFinished(UAnimMontage* Montage, bool bInterrupted)
-{
-	if (!bInterrupted && Montage->GetName().ToUpper().Contains("RELOAD"))
-	{
-		if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
-		{
-			if (Montage == HeldWeapon->GetWeaponData().ReloadMontage)
-			{
-				HeldWeapon->Reload();
-			}
-		}
-	}
 }
 
 float ABaseCharacter::GetRunSpeed() const
@@ -365,7 +361,7 @@ bool ABaseCharacter::Shoot(const FVector& Location)
 	return false;
 }
 
-void ABaseCharacter::Reload()
+bool ABaseCharacter::Reload()
 {
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
@@ -374,9 +370,12 @@ void ABaseCharacter::Reload()
 			if (!AnimInstance->Montage_IsPlaying(HeldWeapon->GetWeaponData().ReloadMontage))
 			{
 				AnimInstance->Montage_Play(HeldWeapon->GetWeaponData().ReloadMontage);
+				return true;
 			}
 		}
 	}
+
+	return false;
 }
 
 void ABaseCharacter::Sprint(const bool StartSprint)
@@ -384,6 +383,7 @@ void ABaseCharacter::Sprint(const bool StartSprint)
 	if (UCharacterMovementComponent* const MovementComponent = GetCharacterMovement())
 	{
 		MovementComponent->MaxWalkSpeed = StartSprint ? GetRunSpeed() : GetWalkSpeed();
+		MovementComponent->MaxWalkSpeedCrouched = StartSprint ? CrouchRunSpeed : CrouchWalkSpeed;
 	}
 }
 

@@ -16,10 +16,7 @@ public class PlayerModule : ModuleRules
             "EnhancedInput",
             "AIModule",
             "WeaponsModule",
-            "TeamsModule"
-            });
-
-        PrivateDependencyModuleNames.AddRange(new string[] {
+            "TeamsModule",
             "UtilitiesModule"
             });
     }

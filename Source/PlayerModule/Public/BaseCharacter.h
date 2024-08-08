@@ -9,6 +9,7 @@
 #include "GenericTeamAgentInterface.h"
 #include "GameTeam.h"
 #include "Perception/AISightTargetInterface.h"
+#include "CombatMode.h"
 
 #include "WeaponBase.h"
 #include "ActorDamageComponent.h"
@@ -41,9 +42,6 @@ class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAg
 
 	//////////////////////////////////////////////////////////////////////////
 	// State Data
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "State Data", meta = (AllowPrivateAccess = "true"))
-	bool bInCombat = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "State Data", meta = (AllowPrivateAccess = "true"))
 	bool bIsAiming = false;
@@ -81,12 +79,14 @@ public:
 	bool TryGetWeaponInSocket(AWeaponBase*& OutWeapon, FName SocketName) const;
 
 	UFUNCTION(BlueprintCallable)
-	void SetInCombat(const bool InCombat) { bInCombat = InCombat; }
+	void SetCombatMode(ECombatMode NewCombatMode);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Getters
 
-	const bool IsInCombat() const { return bInCombat; }
+	UFUNCTION(BlueprintCallable)
+	const bool IsInCombat() const;
+
 	const bool IsAiming() const { return bIsAiming; }
 
 	const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
@@ -105,10 +105,18 @@ public:
 	// Interactions
 
 	void Aim(const bool bAim);
-	bool Shoot(const FVector& Location);
-	void Reload();
 	void Sprint(const bool StartSprint);
+
+	UFUNCTION(BlueprintCallable, Category = "Interactions")
+	bool Shoot(const FVector& Location);
+
+	UFUNCTION(BlueprintCallable, Category = "Interactions")
+	bool Reload();
+
+	UFUNCTION(BlueprintCallable, Category = "Interactions")
 	void EquipPrimary();
+
+	UFUNCTION(BlueprintCallable, Category = "Interactions")
 	void EquipSecondary();
 
 	//////////////////////////////////////////////////////////////////////////
@@ -155,6 +163,12 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
 	float AimingWalkSpeed = 160.f;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	float CrouchWalkSpeed = 80.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	float CrouchRunSpeed = 160.f;
+
 	//////////////////////////////////////////////////////////////////////////
 	// Camera
 
@@ -174,12 +188,6 @@ protected:
 	EGameTeam TeamId;
 
 private:
-	UFUNCTION()
-	void AnimMontageStarted(UAnimMontage* Montage);
-
-	UFUNCTION()
-	void AnimMontageFinished(UAnimMontage* Montage, bool bInterrupted);
-
 	float GetRunSpeed() const;
 	float GetWalkSpeed() const;
 
