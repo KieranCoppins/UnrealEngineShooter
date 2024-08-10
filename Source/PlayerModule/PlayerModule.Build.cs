@@ -17,7 +17,8 @@ public class PlayerModule : ModuleRules
             "AIModule",
             "WeaponsModule",
             "TeamsModule",
-            "UtilitiesModule"
+            "UtilitiesModule",
+            "NavigationSystem"
             });
     }
 }
