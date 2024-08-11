@@ -17,6 +17,8 @@ class PLAYERMODULE_API UVisibilityNavModifierComponent : public UNavModifierComp
 	UPROPERTY(EditAnywhere, Category = "Navigation", Meta = (UIMin = "2", ClampMin = "2"))
 	int32 Samples = 30;
 
+	int32 TraceCounter = 0;
+
 	virtual void CalculateBounds() const override;
 	virtual void GetNavigationData(FNavigationRelevantData& Data) const override;
 };
