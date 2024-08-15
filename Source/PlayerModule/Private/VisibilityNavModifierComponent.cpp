@@ -178,6 +178,8 @@ void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData&
 		FVector Start, Direction;
 		OwningController->DeprojectScreenPositionToWorld(i * SampleStep, VerticalMidPoint, Start, Direction);
 
+		Start.Z = 90.f;
+
 		// We only want to project in the XY plane - too many considerations for full 3d visibility detection currently
 		Direction.Z = 0;
 		Direction.Normalize();

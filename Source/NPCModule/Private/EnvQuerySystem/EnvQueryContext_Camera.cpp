@@ -14,6 +14,7 @@ void UEnvQueryContext_Camera::ProvideContext(FEnvQueryInstance& QueryInstance, F
 			TObjectPtr<APlayerCameraManager> CameraManager = PlayerController->PlayerCameraManager;
 			if (ensure(CameraManager))
 			{
+
 				UEnvQueryItemType_Point::SetContextHelper(ContextData, CameraManager->GetCameraLocation());
 			}
 		}
