@@ -131,7 +131,7 @@ void ABaseNpcController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus St
 		}
 		else
 		{
-			SetTarget(nullptr);
+			// SetTarget(nullptr);
 		}
 	}
 }

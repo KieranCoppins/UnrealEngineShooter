@@ -33,7 +33,8 @@ bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeCompon
 			TargetActor = Cast<AActor>(BlackboardComp->GetValueAsObject(BlackboardKey.SelectedKeyName));
 			if (ensureAlways(TargetActor))
 			{
-				TargetLocation = TargetActor->GetActorLocation();
+				FRotator Rotation;
+				TargetActor->GetActorEyesViewPoint(TargetLocation, Rotation);
 			}
 			else
 			{
@@ -49,7 +50,11 @@ bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeCompon
 		FCollisionQueryParams CollisionParams = FCollisionQueryParams::DefaultQueryParam;
 		CollisionParams.AddIgnoredActor(OwnerActor);
 
-		if (GetWorld()->LineTraceSingleByChannel(HitResult, OwnerActor->GetActorLocation(), TargetLocation, ECC_Visibility, CollisionParams))
+		FVector	 OwnerLocation;
+		FRotator OwnerRotation;
+		OwnerActor->GetActorEyesViewPoint(OwnerLocation, OwnerRotation);
+
+		if (GetWorld()->LineTraceSingleByChannel(HitResult, OwnerLocation, TargetLocation, ECC_Visibility, CollisionParams))
 		{
 			// If we hit the actor then we should count that as having line of sight
 			if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass() && HitResult.GetActor() == TargetActor)

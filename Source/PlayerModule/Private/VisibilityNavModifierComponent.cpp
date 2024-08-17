@@ -14,9 +14,10 @@ void UVisibilityNavModifierComponent::CalculateBounds() const
 	check(OwningController);
 
 	const ABaseCharacter* const PossessedCharacter = Cast<ABaseCharacter>(OwningController->GetPawn());
-	check(PossessedCharacter);
-
-	Bounds = FBox(PossessedCharacter->GetActorLocation(), PossessedCharacter->GetActorLocation()).ExpandBy(FVector(10000, 10000, 1000));
+	if (ensure(PossessedCharacter))
+	{
+		Bounds = FBox(PossessedCharacter->GetActorLocation(), PossessedCharacter->GetActorLocation()).ExpandBy(FVector(10000, 10000, 1000));
+	}
 }
 
 void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData& Data) const

@@ -1,8 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "EnvQuerySystem/EnvQueryContext_Player.h"
+#include "EnvQuerySystem/EnvQueryItemType_ActorEyes.h"
 #include "EnvironmentQuery/EnvQueryTypes.h"
-#include "EnvironmentQuery/Items/EnvQueryItemType_Actor.h"
 
 void UEnvQueryContext_Player::ProvideContext(FEnvQueryInstance& QueryInstance, FEnvQueryContextData& ContextData) const
 {
@@ -14,7 +14,7 @@ void UEnvQueryContext_Player::ProvideContext(FEnvQueryInstance& QueryInstance, F
 			APawn* const PlayerPawn = PlayerController->GetPawn();
 			if (ensure(PlayerPawn))
 			{
-				UEnvQueryItemType_Actor::SetContextHelper(ContextData, PlayerPawn);
+				UEnvQueryItemType_ActorEyes::SetContextHelper(ContextData, PlayerPawn);
 			}
 		}
 	}
