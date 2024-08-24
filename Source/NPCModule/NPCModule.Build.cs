@@ -14,12 +14,13 @@ public class NPCModule : ModuleRules
             "Engine",
             "AIModule",
             "PlayerModule",
-            "TeamsModule"
+            "TeamsModule",
         });
 
         PrivateDependencyModuleNames.AddRange(new string[] {
             "NavigationSystem",
             "WeaponsModule",
+            "UtilitiesModule",
             });
     }
 }

@@ -5,6 +5,7 @@
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Vector.h"
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Object.h"
 #include "AIController.h"
+#include "GameFramework/Character.h"
 
 UBTDecorator_HasLineOfSight::UBTDecorator_HasLineOfSight()
 {
@@ -18,7 +19,7 @@ bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeCompon
 	check(OwnerComp.GetAIOwner());
 
 	const UBlackboardComponent* const BlackboardComp = OwnerComp.GetBlackboardComponent();
-	const AActor* const				  OwnerActor = OwnerComp.GetAIOwner()->GetPawn();
+	const ACharacter* const			  OwnerActor = Cast<ACharacter>(OwnerComp.GetAIOwner()->GetPawn());
 
 	if (ensureAlways(BlackboardComp) && ensureAlways(OwnerActor))
 	{
@@ -50,9 +51,8 @@ bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeCompon
 		FCollisionQueryParams CollisionParams = FCollisionQueryParams::DefaultQueryParam;
 		CollisionParams.AddIgnoredActor(OwnerActor);
 
-		FVector	 OwnerLocation;
-		FRotator OwnerRotation;
-		OwnerActor->GetActorEyesViewPoint(OwnerLocation, OwnerRotation);
+		FVector OwnerLocation = OwnerActor->GetActorLocation();
+		OwnerLocation.Z += OwnerActor->GetDefaultHalfHeight() / 2.f;
 
 		if (GetWorld()->LineTraceSingleByChannel(HitResult, OwnerLocation, TargetLocation, ECC_Visibility, CollisionParams))
 		{

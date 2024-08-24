@@ -4,8 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-
-#include <map>
+#include "EnvironmentQuery/EnvQuery.h"
+#include "EnvironmentQuery/EnvQueryManager.h"
+#include "NpcRole.h"
 
 #include "NpcManager.generated.h"
 
@@ -17,6 +18,9 @@ class NPCMODULE_API ANpcManager : public AActor
 {
 	GENERATED_BODY()
 
+	////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Generic
+
 public:
 	ANpcManager();
 	~ANpcManager();
@@ -24,12 +28,9 @@ public:
 	void RegisterNavZone(ANavZone* const NavZone);
 	void RegisterController(AAIController* const Controller);
 
-	bool				   RequestZone(ANavZone& Zone, AAIController& Controller);
-	bool				   ShuffleNpc(ANavZone& Zone, const bool bPushUp = true);
-	TArray<AAIController*> GetNpcsInZone(ANavZone& Zone) const;
-	void				   AssignNpcToZone(AAIController& Controller, ANavZone& Zone);
-	ANavZone*			   GetZoneForNpc(AAIController& Controller) const;
-	ANavZone*			   GetNpcAssignedZone(AAIController& Controller) const;
+	virtual void Tick(float DeltaTime) override;
+
+	static ANpcManager* GetInstance() { return Instance; }
 
 protected:
 	virtual void PostInitializeComponents() override;
@@ -38,16 +39,73 @@ private:
 	UFUNCTION()
 	void OnControllerDestroyed(AActor* DestroyedActor);
 
-	void RecalculateZoneAssignments(ANavZone& NavZone);
+	TArray<AAIController*> NpcControllers;
+	static ANpcManager*	   Instance;
 
-	TArray<ANavZone*>					NavZones;
-	TArray<AAIController*>				NpcControllers;
-	TArray<AAIController*>				RequestingControllers;
-	std::map<AAIController*, ANavZone*> NpcZoneAssignment;
+	float CombatTimer = 0;
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Zone Management
 
 public:
-	static ANpcManager* GetInstance() { return Instance; }
+	bool				   RequestZone(ANavZone& Zone, AAIController& Controller);
+	bool				   ShuffleNpc(ANavZone& Zone, const bool bPushUp = true);
+	TArray<AAIController*> GetNpcsInZone(ANavZone& Zone) const;
+	void				   AssignNpcToZone(AAIController& Controller, ANavZone& Zone);
+	ANavZone*			   GetZoneForNpc(AAIController& Controller) const;
+	ANavZone*			   GetNpcAssignedZone(AAIController& Controller) const;
 
 private:
-	static ANpcManager* Instance;
+	void RecalculateZoneAssignments(ANavZone& NavZone);
+
+	TArray<ANavZone*>				NavZones;
+	TArray<AAIController*>			RequestingControllers;
+	TMap<AAIController*, ANavZone*> NpcZoneAssignment;
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Role Management
+
+public:
+	bool   NpcHasRole(AAIController& Controller, const ENpcRole NpcRole) const;
+	void   RequestRole(AAIController& Controller, const ENpcRole NpcRole);
+	void   ReleaseRole(AAIController& Controller, const ENpcRole NpcRole);
+	uint32 GetNpcRoleCount(const ENpcRole NpcRole) const;
+
+	/** Finds the best flanker and assigns the role to them. Happens asynchronously due to needing EQS results. */
+	void FindBestFlanker();
+
+private:
+	/**
+	 * Directly applies the role to the controller whilst still respecting the limits provided.
+	 * If role is already at limit, it will be replaced.
+	 */
+	void ForceRole(AAIController& Controller, const ENpcRole NpcRole);
+
+	/**
+	 * Every controller runs this query to determine the best flanker.
+	 * The controller with the highest score will be assigned the Flanker role.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Role Management")
+	TObjectPtr<class UEnvQuery> FlankingQuery;
+
+	/**
+	 * When assigning roles, the manager will respect these limits.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Role Management")
+	TMap<ENpcRole, uint32> RoleLimits;
+
+	/**
+	 * The minimum number of NPCs required to be alive for a flanker to be assigned.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Role Management")
+	uint8 MinNpcsToFindFlanker = 3;
+
+	/**
+	 * The amount of time combat has been active before a flanker is assigned.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Role Management")
+	float TimeInCombatBeforeFlanking = 5;
+
+	TMap<AAIController*, uint8> NpcRoles;
+	bool						bFindingFlanker = false;
 };
