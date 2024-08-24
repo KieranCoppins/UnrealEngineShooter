@@ -219,6 +219,37 @@ void ABaseCharacter::Tick(float DeltaTime)
 	{
 		CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength, DesiredSpringArmLength, DeltaTime, 10.f);
 	}
+
+	if (GetCharacterMovement()->GetLastInputVector().Length() > 0.f)
+	{
+		GetCharacterMovement()->bUseControllerDesiredRotation = true;
+	}
+	else
+	{
+		if (bIsAiming && !GetCharacterMovement()->bUseControllerDesiredRotation)
+		{
+			const double AimingDirDot = FVector::DotProduct(GetActorForwardVector(), GetControlRotation().Vector());
+
+			if (AimingDirDot < -0.1f)
+			{
+				GetCharacterMovement()->bUseControllerDesiredRotation = true;
+			}
+		}
+
+		if (GetCharacterMovement()->bUseControllerDesiredRotation)
+		{
+			if (!bIsAiming)
+			{
+				GetCharacterMovement()->bUseControllerDesiredRotation = false;
+			}
+
+			const double AimingDirDot = FVector::DotProduct(GetActorForwardVector(), GetControlRotation().Vector());
+			if (AimingDirDot > 0.98f)
+			{
+				GetCharacterMovement()->bUseControllerDesiredRotation = false;
+			}
+		}
+	}
 }
 
 void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const

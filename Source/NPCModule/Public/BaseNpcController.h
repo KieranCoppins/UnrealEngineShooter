@@ -25,6 +25,7 @@ public:
 	ABaseNpcController();
 
 	virtual void OnPossess(APawn* InPawn) override;
+	virtual void OnUnPossess() override;
 	virtual void UpdateControlRotation(float DeltaTime, bool bUpdatePawn) override;
 
 	virtual void		   SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
@@ -39,6 +40,8 @@ public:
 
 	bool ShootAt(const FVector& Location);
 	bool Reload();
+
+	void Aim(bool bAim);
 
 private:
 	//////////////////////////////////////////////////////////////////////////

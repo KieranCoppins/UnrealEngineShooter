@@ -36,7 +36,8 @@ void ANpcManager::RegisterController(AAIController* const Controller)
 	if (Controller)
 	{
 		UE_LOG(LogTemp, Display, TEXT("Registering Controller %s"), *Controller->GetName());
-		NpcControllers.Add(Controller);
+		NpcControllers.Add(TTuple<AAIController*, NpcControllerData>(Controller, NpcControllerData()));
+		Controller->OnDestroyed.AddDynamic(this, &ANpcManager::OnControllerDestroyed);
 	}
 }
 
@@ -150,18 +151,17 @@ bool ANpcManager::ShuffleNpc(ANavZone& Zone, const bool bPushUp)
 
 void ANpcManager::AssignNpcToZone(AAIController& Controller, ANavZone& Zone)
 {
-	NpcZoneAssignment[&Controller] = &Zone;
+	NpcControllers[&Controller].Zone = &Zone;
 	RequestingControllers.Remove(&Controller);
-	Controller.OnDestroyed.AddDynamic(this, &ANpcManager::OnControllerDestroyed);
 }
 
 TArray<AAIController*> ANpcManager::GetNpcsInZone(ANavZone& Zone) const
 {
 	TArray<AAIController*> NpcsInZone;
 
-	for (auto& Npc : NpcZoneAssignment)
+	for (auto& Npc : NpcControllers)
 	{
-		if (Npc.Value == &Zone)
+		if (Npc.Value.Zone == &Zone)
 		{
 			if (Npc.Key != nullptr)
 			{
@@ -201,9 +201,9 @@ ANavZone* ANpcManager::GetZoneForNpc(AAIController& Controller) const
 
 ANavZone* ANpcManager::GetNpcAssignedZone(AAIController& Controller) const
 {
-	if (NpcZoneAssignment.Contains(&Controller))
+	if (NpcControllers.Contains(&Controller))
 	{
-		return NpcZoneAssignment[&Controller];
+		return NpcControllers[&Controller].Zone;
 	}
 	return nullptr;
 }
@@ -226,21 +226,14 @@ void ANpcManager::OnControllerDestroyed(AActor* DestroyedActor)
 {
 	if (AAIController* const Controller = Cast<AAIController>(DestroyedActor))
 	{
-		ANavZone* const AssignedZone = NpcZoneAssignment[Controller];
-
-		if (NpcZoneAssignment.Contains(Controller))
+		if (NpcControllers.Contains(Controller))
 		{
-			NpcZoneAssignment.Remove(Controller);
-		}
-
-		if (NpcRoles.Contains(Controller))
-		{
-			NpcRoles.Remove(Controller);
-		}
-
-		if (AssignedZone)
-		{
-			RecalculateZoneAssignments(*AssignedZone);
+			NpcControllerData Data = NpcControllers[Controller];
+			NpcControllers.Remove(Controller);
+			if (Data.Zone)
+			{
+				RecalculateZoneAssignments(*Data.Zone);
+			}
 		}
 	}
 }
@@ -274,9 +267,9 @@ void ANpcManager::RecalculateZoneAssignments(ANavZone& NavZone)
 
 bool ANpcManager::NpcHasRole(AAIController& Controller, const ENpcRole NpcRole) const
 {
-	if (NpcRoles.Contains(&Controller))
+	if (NpcControllers.Contains(&Controller))
 	{
-		return NpcRoles[&Controller] & (uint8)NpcRole;
+		return NpcControllers[&Controller].Roles & (uint8)NpcRole;
 	}
 
 	return false;
@@ -294,9 +287,9 @@ void ANpcManager::RequestRole(AAIController& Controller, const ENpcRole NpcRole)
 
 void ANpcManager::ReleaseRole(AAIController& Controller, const ENpcRole NpcRole)
 {
-	if (NpcRoles.Contains(&Controller))
+	if (NpcControllers.Contains(&Controller))
 	{
-		NpcRoles[&Controller] &= ~(uint8)NpcRole;
+		NpcControllers[&Controller].Roles &= ~(uint8)NpcRole;
 	}
 }
 
@@ -304,9 +297,9 @@ uint32 ANpcManager::GetNpcRoleCount(const ENpcRole NpcRole) const
 {
 	uint32 Count = 0;
 
-	for (auto& Npc : NpcRoles)
+	for (auto& Npc : NpcControllers)
 	{
-		if (Npc.Value & (uint8)NpcRole)
+		if (Npc.Value.Roles & (uint8)NpcRole)
 		{
 			++Count;
 		}
@@ -322,15 +315,13 @@ void ANpcManager::FindBestFlanker()
 	TSharedRef<AAIController*> BestController = MakeShared<AAIController*>(nullptr);
 	if (!bFindingFlanker && FlankingQuery)
 	{
-		UE_LOG(LogTemp, Display, TEXT("Finding Flanker"));
-
 		bFindingFlanker = true;
-		for (AAIController* Controller : NpcControllers)
+		for (auto& Controller : NpcControllers)
 		{
-			if (Controller->GetPawn())
+			if (Controller.Key->GetPawn())
 			{
-				TSharedRef<AAIController*> ControllerRef = MakeShared<AAIController*>(Controller);
-				FEnvQueryRequest		   FlankingRequest(FlankingQuery, Controller->GetPawn());
+				TSharedRef<AAIController*> ControllerRef = MakeShared<AAIController*>(Controller.Key);
+				FEnvQueryRequest		   FlankingRequest(FlankingQuery, Controller.Key->GetPawn());
 				FQueryFinishedSignature	   QueryFinishedDelegate;
 				QueryFinishedDelegate.BindLambda([this, BestScore, QueriesCompleted, BestController, ControllerRef](TSharedPtr<FEnvQueryResult> QueryResult) mutable {
 					++(*QueriesCompleted);
@@ -372,7 +363,7 @@ void ANpcManager::ForceRole(AAIController& Controller, const ENpcRole NpcRole)
 	if (GetNpcRoleCount(NpcRole) >= RoleLimits[NpcRole])
 	{
 		// Release the role from the first NPC with the role
-		for (auto& Npc : NpcRoles)
+		for (auto& Npc : NpcControllers)
 		{
 			if (Npc.Key && NpcHasRole(*Npc.Key, NpcRole))
 			{
@@ -382,14 +373,7 @@ void ANpcManager::ForceRole(AAIController& Controller, const ENpcRole NpcRole)
 		}
 	}
 
-	if (NpcRoles.Contains(&Controller))
-	{
-		NpcRoles[&Controller] |= (uint8)NpcRole;
-	}
-	else
-	{
-		NpcRoles.Add(&Controller, (uint8)NpcRole);
-	}
+	NpcControllers[&Controller].Roles |= (uint8)NpcRole;
 }
 
 ANpcManager* ANpcManager::Instance;

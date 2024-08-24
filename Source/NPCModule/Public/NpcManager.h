@@ -13,6 +13,12 @@
 class AAIController;
 class ANavZone;
 
+struct NpcControllerData
+{
+	ANavZone* Zone = nullptr;
+	uint8	  Roles = 0;
+};
+
 UCLASS()
 class NPCMODULE_API ANpcManager : public AActor
 {
@@ -39,8 +45,8 @@ private:
 	UFUNCTION()
 	void OnControllerDestroyed(AActor* DestroyedActor);
 
-	TArray<AAIController*> NpcControllers;
-	static ANpcManager*	   Instance;
+	TMap<AAIController*, NpcControllerData> NpcControllers;
+	static ANpcManager*						Instance;
 
 	float CombatTimer = 0;
 
@@ -58,9 +64,8 @@ public:
 private:
 	void RecalculateZoneAssignments(ANavZone& NavZone);
 
-	TArray<ANavZone*>				NavZones;
-	TArray<AAIController*>			RequestingControllers;
-	TMap<AAIController*, ANavZone*> NpcZoneAssignment;
+	TArray<ANavZone*>	   NavZones;
+	TArray<AAIController*> RequestingControllers;
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Role Management
@@ -106,6 +111,5 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Role Management")
 	float TimeInCombatBeforeFlanking = 5;
 
-	TMap<AAIController*, uint8> NpcRoles;
-	bool						bFindingFlanker = false;
+	bool bFindingFlanker = false;
 };

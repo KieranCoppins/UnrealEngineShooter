@@ -43,6 +43,12 @@ void ABaseNpcController::OnPossess(APawn* InPawn)
 	RunBehaviorTree(BehaviourTree);
 }
 
+void ABaseNpcController::OnUnPossess()
+{
+	Super::OnUnPossess();
+	Destroy();
+}
+
 void ABaseNpcController::UpdateControlRotation(float DeltaTime, bool bUpdatePawn)
 {
 	// Using Unreal's base impl but removing the pitch check, if I set focal point using a vector, I want it to look at the vector!
@@ -105,6 +111,14 @@ bool ABaseNpcController::Reload()
 		return ControlledCharacter->Reload();
 	}
 	return false;
+}
+
+void ABaseNpcController::Aim(bool bAim)
+{
+	if (ensureAlways(ControlledCharacter))
+	{
+		ControlledCharacter->Aim(bAim);
+	}
 }
 
 AActor* ABaseNpcController::GetTarget() const
