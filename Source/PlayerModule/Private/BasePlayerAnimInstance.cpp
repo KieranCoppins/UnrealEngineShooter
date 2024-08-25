@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "BasePlayerAnimInstance.h"
+#include "AIController.h"
 
 void FBasePlayerAnimInstanceProxy::InitializeObjects(UAnimInstance* InAnimInstance)
 {
@@ -137,6 +138,11 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 				LeftHandWeaponIKEffectorLocation = WeaponMesh->GetSocketLocation(AWeaponBase::LeftHandSocket);
 			}
 		}
+	}
+
+	if (PlayerCharacter->GetController())
+	{
+		bIsAIControlled = PlayerCharacter->GetController()->IsA<AAIController>();
 	}
 }
 

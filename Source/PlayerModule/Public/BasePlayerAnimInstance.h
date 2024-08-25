@@ -103,6 +103,13 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "IK")
 	FVector LeftHandWeaponIKEffectorLocation = FVector::ZeroVector;
 
+	//////////////////////////////////////////////////////////////////////////
+	// Player Data
+	//////////////////////////////////////////////////////////////////////////
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Player Data")
+	bool bIsAIControlled = false;
+
 private:
 	const APawn*					   OwningPawn;
 	const UCharacterMovementComponent* MovementComponent;

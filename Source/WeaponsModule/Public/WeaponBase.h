@@ -24,7 +24,7 @@ public:
 	virtual bool Fire(const FVector TargetLocation);
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
-	virtual void Reload();
+	virtual void Reload(bool bAffectAmmo = true);
 
 	UFUNCTION(BlueprintCallable, Category = "Components")
 	USkeletalMeshComponent* GetMesh() const { return Mesh; }

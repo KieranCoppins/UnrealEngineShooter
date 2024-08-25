@@ -31,6 +31,12 @@ EBTNodeResult::Type UBTTask_ShootAt::ExecuteTask(UBehaviorTreeComponent& OwnerCo
 			if (AActor* const LocationActor = Cast<AActor>(BlackboardComponent->GetValueAsObject(BlackboardKey.SelectedKeyName)))
 			{
 				Location = LocationActor->GetActorLocation();
+				if (ACharacter* const Character = Cast<ACharacter>(LocationActor))
+				{
+					// We should target center mass of the character skeleton, on metahumans this is spine_05 bone
+					check(Character->GetMesh());
+					Location = Character->GetMesh()->GetBoneLocation(TEXT("spine_05"));
+				}
 			}
 			else
 			{

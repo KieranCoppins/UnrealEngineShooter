@@ -109,15 +109,22 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 	return false;
 }
 
-void AWeaponBase::Reload()
+void AWeaponBase::Reload(bool bAffectAmmo)
 {
 	if (CurrentAmmo > 0)
 	{
-		const uint8 AmmoNeeded = WeaponData.ClipSize - CurrentClip;
-		const uint8 AmmoToReload = FMath::Min(CurrentAmmo, AmmoNeeded);
+		if (bAffectAmmo)
+		{
+			const uint8 AmmoNeeded = WeaponData.ClipSize - CurrentClip;
+			const uint8 AmmoToReload = FMath::Min(CurrentAmmo, AmmoNeeded);
 
-		CurrentClip += AmmoToReload;
-		CurrentAmmo -= AmmoToReload;
+			CurrentClip += AmmoToReload;
+			CurrentAmmo -= AmmoToReload;
+		}
+		else
+		{
+			CurrentClip = WeaponData.ClipSize;
+		}
 
 		OnWeaponReload.Broadcast();
 	}
