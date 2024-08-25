@@ -25,8 +25,12 @@ void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData&
 	const ABasePlayerController* const OwningController = Cast<ABasePlayerController>(GetOwner());
 	check(OwningController);
 	check(OwningController->PlayerCameraManager);
+	check(OwningController->GetPawn());
 
-	const FVector CameraLocation = OwningController->PlayerCameraManager->GetCameraLocation();
+	FVector CameraLocation = OwningController->PlayerCameraManager->GetCameraLocation();
+
+	UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	check(NavSys);
 
 	/*
 	//////////////////////////////////////////////////////////////////////////
@@ -163,10 +167,11 @@ void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData&
 	*/
 
 	//////////////////////////////////////////////////////////////////////////
-	// RAYCAST IMPLEMENTATION - 2.5ms on game thread
+	// RAYCAST IMPLEMENTATION - 2.8ms on game thread with 90 rays
 
 	TArray<FVector> Hull;
-	Hull.SetNum(6);
+	Hull.SetNum(3);
+
 	int32 ViewportSizeX, ViewportSizeY;
 	OwningController->GetViewportSize(ViewportSizeX, ViewportSizeY);
 
@@ -174,12 +179,18 @@ void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData&
 	const float SampleStep = static_cast<float>(ViewportSizeX) / Samples;
 	FVector		PreviousHit;
 
+	FNavLocation CameraProjectedNavLocation;
+	if (NavSys->ProjectPointToNavigation(CameraLocation, CameraProjectedNavLocation))
+	{
+		CameraLocation = CameraProjectedNavLocation.Location;
+	}
+
 	for (int32 i = 0; i < Samples; i++)
 	{
 		FVector Start, Direction;
 		OwningController->DeprojectScreenPositionToWorld(i * SampleStep, VerticalMidPoint, Start, Direction);
 
-		Start.Z = 90.f;
+		Start.Z = OwningController->GetPawn()->GetActorLocation().Z + 50.f;
 
 		// We only want to project in the XY plane - too many considerations for full 3d visibility detection currently
 		Direction.Z = 0;
@@ -194,24 +205,34 @@ void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData&
 
 		if (GetWorld()->LineTraceSingleByChannel(HitResult, Start, End, ECollisionChannel::ECC_Visibility, Params))
 		{
-			EndHit = FVector(HitResult.ImpactPoint.X, HitResult.ImpactPoint.Y, -500);
+			FNavLocation NavLocation;
+			if (NavSys->ProjectPointToNavigation(HitResult.ImpactPoint, NavLocation))
+			{
+				EndHit = NavLocation.Location;
+			}
+			else
+			{
+				EndHit = HitResult.ImpactPoint;
+			}
 		}
 		else
 		{
-			EndHit = FVector(End.X, End.Y, -500);
+			FNavLocation NavLocation;
+			if (NavSys->ProjectPointToNavigation(End, NavLocation))
+			{
+				EndHit = NavLocation.Location;
+			}
+			else
+			{
+				EndHit = End;
+			}
 		}
 
 		if (i > 0)
 		{
-			Hull.Reset(6);
-
-			Hull.Add(PreviousHit);
-			Hull.Add(EndHit);
-			Hull.Add(CameraLocation + FVector(0, 0, -500));
-
-			Hull.Add(PreviousHit + FVector(0, 0, 1000));
-			Hull.Add(EndHit + FVector(0, 0, 1000));
-			Hull.Add(CameraLocation + FVector(0, 0, 500));
+			Hull[0] = PreviousHit;
+			Hull[1] = EndHit;
+			Hull[2] = CameraLocation;
 
 			const FAreaNavModifier NavModifier(Hull, ENavigationCoordSystem::Type::Unreal, FTransform::Identity, AreaClass);
 			Data.Modifiers.Add(NavModifier);
