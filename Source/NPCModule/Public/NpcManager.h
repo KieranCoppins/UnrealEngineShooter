@@ -7,6 +7,7 @@
 #include "EnvironmentQuery/EnvQuery.h"
 #include "EnvironmentQuery/EnvQueryManager.h"
 #include "NpcRole.h"
+#include "Components/ArrowComponent.h"
 
 #include "NpcManager.generated.h"
 
@@ -36,6 +37,8 @@ public:
 
 	virtual void Tick(float DeltaTime) override;
 
+	FVector GetCombatVector() const;
+
 	static ANpcManager* GetInstance() { return Instance; }
 
 protected:
@@ -45,8 +48,12 @@ private:
 	UFUNCTION()
 	void OnControllerDestroyed(AActor* DestroyedActor);
 
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UArrowComponent> ArrowComponent;
+
 	TMap<AAIController*, NpcControllerData> NpcControllers;
-	static ANpcManager*						Instance;
+
+	static ANpcManager* Instance;
 
 	float CombatTimer = 0;
 

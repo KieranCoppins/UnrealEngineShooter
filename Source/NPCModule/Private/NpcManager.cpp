@@ -12,6 +12,9 @@
 ANpcManager::ANpcManager()
 {
 	PrimaryActorTick.bCanEverTick = true;
+
+	ArrowComponent = CreateDefaultSubobject<UArrowComponent>(TEXT("ArrowComponent"));
+	SetRootComponent(ArrowComponent);
 }
 
 ANpcManager::~ANpcManager()
@@ -28,6 +31,14 @@ void ANpcManager::RegisterNavZone(ANavZone* const NavZone)
 	{
 		UE_LOG(LogTemp, Display, TEXT("Registering NavZone %s"), *NavZone->GetName());
 		NavZones.Add(NavZone);
+
+		// Order NavZones by combat direction
+		NavZones.Sort([this](const ANavZone& A, const ANavZone& B) {
+			const FVector CombatVector = GetCombatVector();
+			const float	  DotA = FVector::DotProduct(A.GetActorLocation() - GetActorLocation(), CombatVector);
+			const float	  DotB = FVector::DotProduct(B.GetActorLocation() - GetActorLocation(), CombatVector);
+			return DotA < DotB;
+		});
 	}
 }
 
@@ -58,6 +69,11 @@ void ANpcManager::Tick(float DeltaTime)
 	{
 		FindBestFlanker();
 	}
+}
+
+FVector ANpcManager::GetCombatVector() const
+{
+	return GetActorForwardVector();
 }
 
 bool ANpcManager::RequestZone(ANavZone& Zone, AAIController& Controller)
