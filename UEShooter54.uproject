@@ -45,7 +45,8 @@
 				"Engine",
 				"AIModule",
 				"DeveloperSettings",
-				"CoreUObject"
+				"CoreUObject",
+				"NavigationSystem"
 			]
 		},
 		{

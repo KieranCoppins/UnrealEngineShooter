@@ -6,6 +6,7 @@
 #include "AIController.h"
 #include "BaseCharacter.h"
 #include "GameTeam.h"
+#include "CrouchState.h"
 #include "Accuracy/NpcAccuracyComponent.h"
 
 #include "BehaviorTree/BlackboardComponent.h"
@@ -42,6 +43,7 @@ public:
 	bool Reload();
 
 	void Aim(bool bAim);
+	void SetCrouchOverride(const ECrouchState CrouchState);
 
 private:
 	//////////////////////////////////////////////////////////////////////////
@@ -55,6 +57,9 @@ private:
 
 	UFUNCTION()
 	void OnWeaponUnEquipped(AWeaponBase* Weapon);
+
+	UFUNCTION()
+	void OnPossessedPawnMoved();
 
 	//////////////////////////////////////////////////////////////////////////
 	// Components
@@ -88,4 +93,5 @@ private:
 	void SetTarget(AActor* const Actor);
 
 	ABaseCharacter* ControlledCharacter;
+	ECrouchState	CrouchOverride = ECrouchState::None;
 };

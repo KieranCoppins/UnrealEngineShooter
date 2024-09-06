@@ -4,7 +4,11 @@
 #include "BehaviorTree/BehaviorTree.h"
 #include "Perception/AIPerceptionComponent.h"
 #include "NpcManager.h"
+#include "CustomNavArea.h"
 #include "Perception/AISense_Sight.h"
+#include "AI/Navigation/NavigationRelevantData.h"
+#include "NavigationSystem.h"
+#include "NavMesh/RecastNavMesh.h"
 
 ABaseNpcController::ABaseNpcController()
 {
@@ -33,6 +37,8 @@ void ABaseNpcController::OnPossess(APawn* InPawn)
 		PossessedCharacter->OnWeaponEquip.AddDynamic(this, &ABaseNpcController::OnWeaponEquipped);
 		PossessedCharacter->OnWeaponHoster.AddDynamic(this, &ABaseNpcController::OnWeaponUnEquipped);
 		PossessedCharacter->OnWeaponDrop.AddDynamic(this, &ABaseNpcController::OnWeaponUnEquipped);
+
+		PossessedCharacter->GetRootComponent()->TransformUpdated.AddUFunction(this, FName("OnPossessedPawnMoved"));
 	}
 
 	if (PerceptionComponent)
@@ -45,6 +51,11 @@ void ABaseNpcController::OnPossess(APawn* InPawn)
 
 void ABaseNpcController::OnUnPossess()
 {
+	if (ControlledCharacter)
+	{
+		ControlledCharacter->GetRootComponent()->TransformUpdated.RemoveAll(this);
+	}
+
 	Super::OnUnPossess();
 	Destroy();
 }
@@ -121,6 +132,20 @@ void ABaseNpcController::Aim(bool bAim)
 	}
 }
 
+void ABaseNpcController::SetCrouchOverride(const ECrouchState CrouchState)
+{
+	CrouchOverride = CrouchState;
+	switch (CrouchState)
+	{
+		case ECrouchState::Crouching:
+			ControlledCharacter->Crouch();
+			break;
+		case ECrouchState::Standing:
+			ControlledCharacter->UnCrouch();
+			break;
+	}
+}
+
 AActor* ABaseNpcController::GetTarget() const
 {
 	if (Blackboard)
@@ -163,6 +188,47 @@ void ABaseNpcController::OnWeaponUnEquipped(AWeaponBase* Weapon)
 	if (Blackboard)
 	{
 		Blackboard->SetValueAsObject(EquippedWeaponKey.SelectedKeyName, nullptr);
+	}
+}
+
+void ABaseNpcController::OnPossessedPawnMoved()
+{
+	if (CrouchOverride == ECrouchState::None)
+	{
+		check(ControlledCharacter);
+
+		const FNavAgentProperties& NavProperties = GetNavAgentPropertiesRef();
+
+		const UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+		check(NavSys);
+
+		const ARecastNavMesh* RecastNavMesh = Cast<ARecastNavMesh>(NavSys->GetNavDataForProps(NavProperties));
+		check(RecastNavMesh);
+
+		NavNodeRef	  NavPoly = RecastNavMesh->FindNearestPoly(ControlledCharacter->GetActorLocation(), NavProperties.GetExtent());
+		uint32		  AreaId = RecastNavMesh->GetPolyAreaID(NavPoly);
+		const UClass* AreaClass = RecastNavMesh->GetAreaClass(AreaId);
+
+		if (AreaClass)
+		{
+			if (const UCustomNavArea* NavArea = Cast<UCustomNavArea>(AreaClass->GetDefaultObject()))
+			{
+				switch (NavArea->CrouchState)
+				{
+					case ECrouchState::Crouching:
+						ControlledCharacter->Crouch();
+						break;
+					case ECrouchState::Standing:
+						ControlledCharacter->UnCrouch();
+						break;
+				}
+			}
+			else
+			{
+				// We are default area, we should stand
+				ControlledCharacter->UnCrouch();
+			}
+		}
 	}
 }
 

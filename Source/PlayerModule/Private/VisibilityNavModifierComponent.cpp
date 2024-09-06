@@ -169,75 +169,87 @@ void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData&
 	//////////////////////////////////////////////////////////////////////////
 	// RAYCAST IMPLEMENTATION - 2.8ms on game thread with 90 rays
 
-	TArray<FVector> Hull;
-	Hull.SetNum(3);
+	TArray<FVector> NearHull;
+	NearHull.SetNum(3);
+
+	TArray<FVector> FarHull;
+	FarHull.SetNum(4);
 
 	int32 ViewportSizeX, ViewportSizeY;
 	OwningController->GetViewportSize(ViewportSizeX, ViewportSizeY);
 
 	const float VerticalMidPoint = ViewportSizeY / 2.f;
 	const float SampleStep = static_cast<float>(ViewportSizeX) / Samples;
-	FVector		PreviousHit;
+	FVector		PreviousFarHit, PreviousNearHit;
 
 	FNavLocation CameraProjectedNavLocation;
-	if (NavSys->ProjectPointToNavigation(CameraLocation, CameraProjectedNavLocation))
+	if (NavSys->ProjectPointToNavigation(OwningController->GetPawn()->GetActorLocation(), CameraProjectedNavLocation))
 	{
-		CameraLocation = CameraProjectedNavLocation.Location;
+		CameraLocation.Z = CameraProjectedNavLocation.Location.Z;
 	}
 
 	for (int32 i = 0; i < Samples; i++)
 	{
-		FVector Start, Direction;
-		OwningController->DeprojectScreenPositionToWorld(i * SampleStep, VerticalMidPoint, Start, Direction);
+		FVector Start, FarDirection;
+		OwningController->DeprojectScreenPositionToWorld(i * SampleStep, VerticalMidPoint, Start, FarDirection);
 
 		Start.Z = OwningController->GetPawn()->GetActorLocation().Z + 50.f;
 
 		// We only want to project in the XY plane - too many considerations for full 3d visibility detection currently
-		Direction.Z = 0;
-		Direction.Normalize();
+		FarDirection.Z = 0;
+		FarDirection.Normalize();
 
-		const FVector End = Start + (Direction * 10000);
-		FVector		  EndHit;
+		const FVector NearDirection = FarDirection.RotateAngleAxis(-2.5, FVector::CrossProduct(FarDirection, FVector::UpVector));
+
+		const FVector FarEnd = Start + (FarDirection * 10000);
+		const FVector NearEnd = Start + (NearDirection * 10000);
+		FVector		  EndFarHit, EndNearHit;
 
 		FHitResult			  HitResult;
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(OwningController->GetPawn());
 
-		if (GetWorld()->LineTraceSingleByChannel(HitResult, Start, End, ECollisionChannel::ECC_Visibility, Params))
+		if (GetWorld()->LineTraceSingleByChannel(HitResult, Start, FarEnd, ECollisionChannel::ECC_Visibility, Params))
 		{
-			FNavLocation NavLocation;
-			if (NavSys->ProjectPointToNavigation(HitResult.ImpactPoint, NavLocation))
-			{
-				EndHit = NavLocation.Location;
-			}
-			else
-			{
-				EndHit = HitResult.ImpactPoint;
-			}
+			EndFarHit = HitResult.ImpactPoint;
 		}
 		else
 		{
-			FNavLocation NavLocation;
-			if (NavSys->ProjectPointToNavigation(End, NavLocation))
-			{
-				EndHit = NavLocation.Location;
-			}
-			else
-			{
-				EndHit = End;
-			}
+			EndFarHit = FarEnd;
 		}
+
+		if (GetWorld()->LineTraceSingleByChannel(HitResult, Start, NearEnd, ECollisionChannel::ECC_Visibility, Params))
+		{
+			EndNearHit = HitResult.ImpactPoint;
+		}
+		else
+		{
+			// If this happens we must be looking off the edge of the world
+			EndNearHit = EndFarHit;
+		}
+
+		EndNearHit.Z = CameraLocation.Z;
+		EndFarHit.Z = CameraLocation.Z;
 
 		if (i > 0)
 		{
-			Hull[0] = PreviousHit;
-			Hull[1] = EndHit;
-			Hull[2] = CameraLocation;
+			NearHull[0] = PreviousNearHit;
+			NearHull[1] = EndNearHit;
+			NearHull[2] = CameraLocation;
 
-			const FAreaNavModifier NavModifier(Hull, ENavigationCoordSystem::Type::Unreal, FTransform::Identity, AreaClass);
-			Data.Modifiers.Add(NavModifier);
+			const FAreaNavModifier NearNavModifier(NearHull, ENavigationCoordSystem::Type::Unreal, FTransform::Identity, NearAreaClass);
+			Data.Modifiers.Add(NearNavModifier);
+
+			FarHull[0] = PreviousNearHit;
+			FarHull[1] = EndNearHit;
+			FarHull[2] = EndFarHit;
+			FarHull[3] = PreviousFarHit;
+
+			const FAreaNavModifier FarNavModifier(FarHull, ENavigationCoordSystem::Type::Unreal, FTransform::Identity, AreaClass);
+			Data.Modifiers.Add(FarNavModifier);
 		}
 
-		PreviousHit = EndHit;
+		PreviousFarHit = EndFarHit;
+		PreviousNearHit = EndNearHit;
 	}
 }
