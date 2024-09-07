@@ -15,7 +15,7 @@ EBTNodeResult::Type UBTTask_RequestRole::ExecuteTask(UBehaviorTreeComponent& Own
 	check(Cast<AAIController>(OwnerComp.GetOwner()));
 	check(ANpcManager::GetInstance());
 
-	ANpcManager::GetInstance()->RequestRole(*Cast<AAIController>(OwnerComp.GetOwner()), Role);
+	ANpcManager::GetInstance()->RequestRole(*Cast<AAIController>(OwnerComp.GetOwner()), Role, bForceSuccess);
 
 	return EBTNodeResult::Succeeded;
 }

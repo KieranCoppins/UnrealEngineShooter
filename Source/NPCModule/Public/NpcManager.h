@@ -8,11 +8,13 @@
 #include "EnvironmentQuery/EnvQueryManager.h"
 #include "NpcRole.h"
 #include "Components/ArrowComponent.h"
+#include "BehaviorTree/BlackboardAssetProvider.h"
 
 #include "NpcManager.generated.h"
 
 class AAIController;
 class ANavZone;
+class UBehaviorTree;
 
 struct NpcControllerData
 {
@@ -21,7 +23,7 @@ struct NpcControllerData
 };
 
 UCLASS()
-class NPCMODULE_API ANpcManager : public AActor
+class NPCMODULE_API ANpcManager : public AActor, public IBlackboardAssetProvider
 {
 	GENERATED_BODY()
 
@@ -35,6 +37,7 @@ public:
 	void RegisterNavZone(ANavZone* const NavZone);
 	void RegisterController(AAIController* const Controller);
 
+	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 
 	FVector GetCombatVector() const;
@@ -58,6 +61,38 @@ private:
 	float CombatTimer = 0;
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Blackboard
+public:
+	/** Mimics the same functionality as AIController::RunBehaviourTree */
+	bool RunBehaviourTree(UBehaviorTree* BTAsset);
+
+protected:
+	UPROPERTY(BlueprintReadWrite, Category = AI, meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UBrainComponent> BrainComponent;
+
+	UPROPERTY(BlueprintReadOnly, Category = AI, meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UBlackboardComponent> Blackboard;
+
+	UPROPERTY(EditAnywhere, Category = AI, meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UBehaviorTree> BehaviourTree;
+
+private:
+	UPROPERTY(EditAnywhere, Category = "Blackboard")
+	FBlackboardKeySelector EnemyTargetActorKey;
+
+	/** Mimics the same functionality as AIController::UseBlackboard */
+	bool UseBlackboard(UBlackboardData* BlackboardAsset, UBlackboardComponent*& BlackboardComponent);
+
+	/** Mimics the same functionality as AIController::InitializeBlackboard */
+	bool InitializeBlackboard(UBlackboardComponent& BlackboardComp, UBlackboardData& BlackboardAsset);
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////
+	// IBlackboardAssetProvider Impl
+
+private:
+	virtual UBlackboardData* GetBlackboardAsset() const override;
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Zone Management
 
 public:
@@ -79,12 +114,17 @@ private:
 
 public:
 	bool   NpcHasRole(AAIController& Controller, const ENpcRole NpcRole) const;
-	void   RequestRole(AAIController& Controller, const ENpcRole NpcRole);
+	void   RequestRole(AAIController& Controller, const ENpcRole NpcRole, bool bForceSuccess = false);
 	void   ReleaseRole(AAIController& Controller, const ENpcRole NpcRole);
 	uint32 GetNpcRoleCount(const ENpcRole NpcRole) const;
+	bool   RoleInLimits(const ENpcRole NpcRole) const;
+	int32  GetNpcCount() const;
 
 	/** Finds the best flanker and assigns the role to them. Happens asynchronously due to needing EQS results. */
 	void FindBestFlanker();
+
+	/** Finds the best pusher and assigns the role to them. */
+	void FindBestPusher();
 
 private:
 	/**

@@ -79,6 +79,9 @@ private:
 	UPROPERTY(EditAnywhere, Category = "NPC|Blackboard")
 	FBlackboardKeySelector EquippedWeaponKey;
 
+	UPROPERTY(EditAnywhere, Category = "NPC|Blackboard")
+	FBlackboardKeySelector LastPerceptionComponentThatSensedKey;
+
 	//////////////////////////////////////////////////////////////////////////
 	// Properties
 

@@ -18,6 +18,7 @@ ABaseNpcController::ABaseNpcController()
 
 	EquippedWeaponKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, EquippedWeaponKey), AWeaponBase::StaticClass());
 	EnemyTargetActorKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, EnemyTargetActorKey), AActor::StaticClass());
+	LastPerceptionComponentThatSensedKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, LastPerceptionComponentThatSensedKey), UAIPerceptionComponent::StaticClass());
 }
 
 void ABaseNpcController::OnPossess(APawn* InPawn)
@@ -166,11 +167,11 @@ void ABaseNpcController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus St
 	{
 		if (Stimulus.WasSuccessfullySensed())
 		{
-			SetTarget(Actor);
-		}
-		else
-		{
-			// SetTarget(nullptr);
+			if (Blackboard)
+			{
+				Blackboard->SetValueAsObject(EnemyTargetActorKey.SelectedKeyName, Actor);
+				Blackboard->SetValueAsObject(LastPerceptionComponentThatSensedKey.SelectedKeyName, PerceptionComponent);
+			}
 		}
 	}
 }

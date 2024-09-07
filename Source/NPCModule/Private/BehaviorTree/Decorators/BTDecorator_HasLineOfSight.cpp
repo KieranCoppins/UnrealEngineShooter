@@ -9,12 +9,32 @@
 
 UBTDecorator_HasLineOfSight::UBTDecorator_HasLineOfSight()
 {
+	INIT_DECORATOR_NODE_NOTIFY_FLAGS();
+
 	NodeName = TEXT("Line Of Sight");
 	BlackboardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, BlackboardKey), AActor::StaticClass());
 	BlackboardKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, BlackboardKey));
 }
 
 bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) const
+{
+	return HasLineOfSight(OwnerComp);
+}
+
+FString UBTDecorator_HasLineOfSight::GetStaticDescription() const
+{
+	return FString::Printf(TEXT("%s line of sight to %s"), IsInversed() ? TEXT("Does not have") : TEXT("Has"), *BlackboardKey.SelectedKeyName.ToString());
+}
+
+void UBTDecorator_HasLineOfSight::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
+{
+	if (bAbortOnLoSChange && HasLineOfSight(OwnerComp) == IsInversed())
+	{
+		OwnerComp.RequestExecution(this);
+	}
+}
+
+bool UBTDecorator_HasLineOfSight::HasLineOfSight(UBehaviorTreeComponent& OwnerComp) const
 {
 	check(OwnerComp.GetAIOwner());
 
@@ -69,9 +89,4 @@ bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeCompon
 		return true;
 	}
 	return false;
-}
-
-FString UBTDecorator_HasLineOfSight::GetStaticDescription() const
-{
-	return FString::Printf(TEXT("%s line of sight to %s"), IsInversed() ? TEXT("Does not have") : TEXT("Has"), *BlackboardKey.SelectedKeyName.ToString());
 }

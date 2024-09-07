@@ -6,16 +6,13 @@
 
 UBTDecorator_HasRole::UBTDecorator_HasRole()
 {
+	INIT_DECORATOR_NODE_NOTIFY_FLAGS();
 	NodeName = TEXT("Has Role");
 }
 
 bool UBTDecorator_HasRole::CalculateRawConditionValue(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) const
 {
-	check(OwnerComp.GetOwner());
-	check(Cast<AAIController>(OwnerComp.GetOwner()));
-	check(ANpcManager::GetInstance());
-
-	return ANpcManager::GetInstance()->NpcHasRole(*Cast<AAIController>(OwnerComp.GetOwner()), Role);
+	return HasRole(OwnerComp);
 }
 
 FString UBTDecorator_HasRole::GetStaticDescription() const
@@ -34,4 +31,21 @@ FString UBTDecorator_HasRole::GetStaticDescription() const
 			break;
 	}
 	return FString::Printf(TEXT("Has %s Role"), *RoleString);
+}
+
+void UBTDecorator_HasRole::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
+{
+	if (HasRole(OwnerComp) == IsInversed())
+	{
+		OwnerComp.RequestExecution(this);
+	}
+}
+
+bool UBTDecorator_HasRole::HasRole(UBehaviorTreeComponent& OwnerComp) const
+{
+	check(OwnerComp.GetOwner());
+	check(Cast<AAIController>(OwnerComp.GetOwner()));
+	check(ANpcManager::GetInstance());
+
+	return ANpcManager::GetInstance()->NpcHasRole(*Cast<AAIController>(OwnerComp.GetOwner()), Role);
 }

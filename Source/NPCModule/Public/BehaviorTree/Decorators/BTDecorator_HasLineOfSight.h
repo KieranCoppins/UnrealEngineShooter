@@ -19,4 +19,11 @@ public:
 
 	virtual bool	CalculateRawConditionValue(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) const override;
 	virtual FString GetStaticDescription() const override;
+	virtual void	TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
+
+	UPROPERTY(EditAnywhere, Category = FlowControl)
+	bool bAbortOnLoSChange = true;
+
+private:
+	bool HasLineOfSight(UBehaviorTreeComponent& OwnerComp) const;
 };

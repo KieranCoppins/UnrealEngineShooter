@@ -22,8 +22,11 @@ public:
 
 	virtual bool	CalculateRawConditionValue(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) const override;
 	virtual FString GetStaticDescription() const override;
+	virtual void	TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
 
 private:
 	UPROPERTY(EditAnywhere)
 	ENpcRole Role = ENpcRole::None;
+
+	bool HasRole(UBehaviorTreeComponent& OwnerComp) const;
 };

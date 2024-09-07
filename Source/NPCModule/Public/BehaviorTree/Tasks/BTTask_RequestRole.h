@@ -26,4 +26,7 @@ public:
 private:
 	UPROPERTY(EditAnywhere)
 	ENpcRole Role;
+
+	UPROPERTY(EditAnywhere)
+	bool bForceSuccess = false;
 };

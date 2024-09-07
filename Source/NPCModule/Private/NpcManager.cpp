@@ -7,6 +7,9 @@
 #include "EnvironmentQuery/EnvQueryManager.h"
 #include "UEShooter54GameState.h"
 #include "Kismet/GameplayStatics.h"
+#include "BehaviorTree/BehaviorTree.h"
+#include "BehaviorTree/BlackboardComponent.h"
+#include "BehaviorTree/Blackboard/BlackboardKeyType_Object.h"
 
 // Sets default values
 ANpcManager::ANpcManager()
@@ -15,6 +18,8 @@ ANpcManager::ANpcManager()
 
 	ArrowComponent = CreateDefaultSubobject<UArrowComponent>(TEXT("ArrowComponent"));
 	SetRootComponent(ArrowComponent);
+
+	BrainComponent = CreateDefaultSubobject<UBehaviorTreeComponent>(TEXT("BehaviourTreeComponent"));
 }
 
 ANpcManager::~ANpcManager()
@@ -52,6 +57,16 @@ void ANpcManager::RegisterController(AAIController* const Controller)
 	}
 }
 
+void ANpcManager::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (BehaviourTree)
+	{
+		RunBehaviourTree(BehaviourTree);
+	}
+}
+
 void ANpcManager::Tick(float DeltaTime)
 {
 	// Not happy checking this on tick, perhaps we can think of a good event to handle when to look for a flanker
@@ -64,16 +79,75 @@ void ANpcManager::Tick(float DeltaTime)
 			CombatTimer += DeltaTime;
 		}
 	}
-
-	if (CombatTimer >= TimeInCombatBeforeFlanking && NpcControllers.Num() >= MinNpcsToFindFlanker && GetNpcRoleCount(ENpcRole::Flanker) < RoleLimits[ENpcRole::Flanker])
-	{
-		FindBestFlanker();
-	}
 }
 
 FVector ANpcManager::GetCombatVector() const
 {
 	return GetActorForwardVector();
+}
+
+bool ANpcManager::UseBlackboard(UBlackboardData* BlackboardAsset, UBlackboardComponent*& BlackboardComponent)
+{
+	if (BlackboardAsset == nullptr)
+	{
+		UE_VLOG(this, LogBehaviorTree, Log, TEXT("UseBlackboard: trying to use NULL Blackboard asset. Ignoring"));
+		return false;
+	}
+
+	bool bSuccess = true;
+	Blackboard = FindComponentByClass<UBlackboardComponent>();
+
+	if (Blackboard == nullptr)
+	{
+		Blackboard = NewObject<UBlackboardComponent>(this, TEXT("BlackboardComponent"));
+		REDIRECT_OBJECT_TO_VLOG(Blackboard, this);
+		if (Blackboard != nullptr)
+		{
+			InitializeBlackboard(*Blackboard, *BlackboardAsset);
+			Blackboard->RegisterComponent();
+		}
+	}
+	else if (Blackboard->GetBlackboardAsset() == nullptr)
+	{
+		InitializeBlackboard(*Blackboard, *BlackboardAsset);
+	}
+	else if (Blackboard->GetBlackboardAsset() != BlackboardAsset)
+	{
+		// @todo this behavior should be opt-out-able.
+		UE_VLOG(this, LogBehaviorTree, Log, TEXT("UseBlackboard: requested blackboard %s while already has %s instantiated. Forcing new BB."), *GetNameSafe(BlackboardAsset), *GetNameSafe(Blackboard->GetBlackboardAsset()));
+		InitializeBlackboard(*Blackboard, *BlackboardAsset);
+	}
+
+	BlackboardComponent = Blackboard;
+
+	return bSuccess;
+}
+
+bool ANpcManager::InitializeBlackboard(UBlackboardComponent& BlackboardComp, UBlackboardData& BlackboardAsset)
+{
+	check(BlackboardComp.GetOwner() == this);
+
+	if (BlackboardComp.InitializeBlackboard(BlackboardAsset))
+	{
+		// find the "self" key and set it to our pawn
+		const FBlackboard::FKey SelfKey = BlackboardAsset.GetKeyID(FBlackboard::KeySelf);
+		if (SelfKey != FBlackboard::InvalidKey)
+		{
+			BlackboardComp.SetValue<UBlackboardKeyType_Object>(SelfKey, this);
+		}
+		return true;
+	}
+	return false;
+}
+
+UBlackboardData* ANpcManager::GetBlackboardAsset() const
+{
+	if (BehaviourTree && BehaviourTree->BlackboardAsset)
+	{
+		return BehaviourTree->BlackboardAsset;
+	}
+
+	return nullptr;
 }
 
 bool ANpcManager::RequestZone(ANavZone& Zone, AAIController& Controller)
@@ -238,6 +312,50 @@ void ANpcManager::PostInitializeComponents()
 	}
 }
 
+bool ANpcManager::RunBehaviourTree(UBehaviorTree* BTAsset)
+{
+	// @todo: find BrainComponent and see if it's BehaviorTreeComponent
+	// Also check if BTAsset requires BlackBoardComponent, and if so
+	// check if BB type is accepted by BTAsset.
+	// Spawn BehaviorTreeComponent if none present.
+	// Spawn BlackBoardComponent if none present, but fail if one is present but is not of compatible class
+	if (BTAsset == NULL)
+	{
+		UE_VLOG(this, LogBehaviorTree, Warning, TEXT("RunBehaviorTree: Unable to run NULL behavior tree"));
+		return false;
+	}
+
+	bool bSuccess = true;
+
+	// see if need a blackboard component at all
+	UBlackboardComponent* BlackboardComp = Blackboard;
+	if (BTAsset->BlackboardAsset && (Blackboard == nullptr || Blackboard->IsCompatibleWith(BTAsset->BlackboardAsset) == false))
+	{
+		bSuccess = UseBlackboard(BTAsset->BlackboardAsset, BlackboardComp);
+	}
+
+	if (bSuccess)
+	{
+		UBehaviorTreeComponent* BTComp = Cast<UBehaviorTreeComponent>(BrainComponent);
+		if (BTComp == NULL)
+		{
+			UE_VLOG(this, LogBehaviorTree, Log, TEXT("RunBehaviorTree: spawning BehaviorTreeComponent.."));
+
+			BTComp = NewObject<UBehaviorTreeComponent>(this, TEXT("BTComponent"));
+			BTComp->RegisterComponent();
+			REDIRECT_OBJECT_TO_VLOG(BTComp, this);
+		}
+
+		// make sure BrainComponent points at the newly created BT component
+		BrainComponent = BTComp;
+
+		check(BTComp != NULL);
+		BTComp->StartTree(*BTAsset, EBTExecutionMode::Looped);
+	}
+
+	return bSuccess;
+}
+
 void ANpcManager::OnControllerDestroyed(AActor* DestroyedActor)
 {
 	if (AAIController* const Controller = Cast<AAIController>(DestroyedActor))
@@ -291,9 +409,9 @@ bool ANpcManager::NpcHasRole(AAIController& Controller, const ENpcRole NpcRole) 
 	return false;
 }
 
-void ANpcManager::RequestRole(AAIController& Controller, const ENpcRole NpcRole)
+void ANpcManager::RequestRole(AAIController& Controller, const ENpcRole NpcRole, bool bForceSuccess)
 {
-	if (GetNpcRoleCount(NpcRole) >= RoleLimits[NpcRole])
+	if (!bForceSuccess && GetNpcRoleCount(NpcRole) >= RoleLimits[NpcRole])
 	{
 		return;
 	}
@@ -322,6 +440,16 @@ uint32 ANpcManager::GetNpcRoleCount(const ENpcRole NpcRole) const
 	}
 
 	return Count;
+}
+
+bool ANpcManager::RoleInLimits(const ENpcRole NpcRole) const
+{
+	return GetNpcRoleCount(NpcRole) < RoleLimits[NpcRole];
+}
+
+int32 ANpcManager::GetNpcCount() const
+{
+	return NpcControllers.Num();
 }
 
 void ANpcManager::FindBestFlanker()
@@ -371,6 +499,43 @@ void ANpcManager::FindBestFlanker()
 				++(*QueriesCompleted);
 			}
 		}
+	}
+}
+
+void ANpcManager::FindBestPusher()
+{
+	// The best pusher is one that:
+	// - Is closest to the target
+	// - Not a flanker
+
+	const AActor* const TargetActor = Cast<AActor>(Blackboard->GetValueAsObject(EnemyTargetActorKey.SelectedKeyName));
+	if (!TargetActor)
+	{
+		return;
+	}
+
+	AAIController* BestController = nullptr;
+	float		   BestDistance = 999999.f;
+
+	for (auto& Controller : NpcControllers)
+	{
+		check(Controller.Key);
+		check(Controller.Key->GetPawn());
+
+		if (Controller.Key->GetPawn() && !NpcHasRole(*Controller.Key, ENpcRole::Flanker))
+		{
+			const float Distance = FVector::Dist(Controller.Key->GetPawn()->GetActorLocation(), TargetActor->GetActorLocation());
+			if (Distance < BestDistance)
+			{
+				BestDistance = Distance;
+				BestController = Controller.Key;
+			}
+		}
+	}
+
+	if (BestController)
+	{
+		ForceRole(*BestController, ENpcRole::Pusher);
 	}
 }
 
