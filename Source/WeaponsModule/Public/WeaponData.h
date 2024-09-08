@@ -70,10 +70,19 @@ public:
 	TSubclassOf<UAnimInstance> AnimBlueprint;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Visuals")
+	TSubclassOf<UAnimInstance> GunAnimBlueprint;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Visuals")
 	UAnimMontage* FireMontage;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Visuals")
 	UAnimMontage* ReloadMontage;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Visuals")
+	UAnimMontage* GunFireMontage;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Visuals")
+	UAnimMontage* GunReloadMontage;
 
 	////////////////////////////////////////////////////////////////////////////
 	// Physics

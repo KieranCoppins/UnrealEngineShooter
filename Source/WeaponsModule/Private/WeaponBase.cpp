@@ -26,6 +26,7 @@ void AWeaponBase::BeginPlay()
 		{
 			WeaponData = *Data;
 			Mesh->SetSkeletalMesh(WeaponData.Mesh);
+			Mesh->SetAnimInstanceClass(WeaponData.GunAnimBlueprint);
 			CurrentClip = WeaponData.ClipSize;
 			CurrentAmmo = WeaponData.MaxAmmo - WeaponData.ClipSize;
 		}
@@ -72,11 +73,6 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 			ParentPawn->AddControllerPitchInput(-WeaponData.Kick);
 		}
 
-		if (CurrentClip % 5 == 0)
-		{
-			DrawDebugLine(GetWorld(), GetMuzzleLocation(), TargetLocation, FColor::Green, false, 10.f, 0, 1.f);
-		}
-
 		FHitResult Hit;
 		if (GetWorld()->LineTraceSingleByChannel(
 				Hit,
@@ -85,8 +81,6 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 				ECC_Bullet,
 				Params))
 		{
-			DrawDebugBox(GetWorld(), Hit.ImpactPoint, FVector(5.f), FColor::Red, false, 10.f);
-
 			if (AActor* const HitActor = Hit.GetActor())
 			{
 				FVector Dir = (Hit.ImpactPoint - GetMuzzleLocation()).GetSafeNormal();
@@ -108,6 +102,14 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 
 		FireCooldown = 60.f / WeaponData.RateOfFire;
 		ShotsFired++;
+
+		// Play animation
+		if (WeaponData.GunFireMontage && Mesh->GetAnimInstance())
+		{
+			const float PlayRate = WeaponData.GunFireMontage->GetSectionLength(0) / FireCooldown;
+			Mesh->GetAnimInstance()->Montage_Play(WeaponData.GunFireMontage, PlayRate);
+		}
+
 		return true;
 	}
 
