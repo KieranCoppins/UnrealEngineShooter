@@ -14,9 +14,14 @@ void UVisibilityNavModifierComponent::CalculateBounds() const
 	check(OwningController);
 
 	const ABaseCharacter* const PossessedCharacter = Cast<ABaseCharacter>(OwningController->GetPawn());
-	if (ensure(PossessedCharacter))
+	if (PossessedCharacter)
 	{
 		Bounds = FBox(PossessedCharacter->GetActorLocation(), PossessedCharacter->GetActorLocation()).ExpandBy(FVector(10000, 10000, 1000));
+	}
+	else
+	{
+		// We have died
+		Bounds = FBox(FVector::ZeroVector, FVector::ZeroVector);
 	}
 }
 
@@ -25,7 +30,12 @@ void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData&
 	const ABasePlayerController* const OwningController = Cast<ABasePlayerController>(GetOwner());
 	check(OwningController);
 	check(OwningController->PlayerCameraManager);
-	check(OwningController->GetPawn());
+
+	if (!OwningController->GetPawn())
+	{
+		// The controller may still be alive but the pawn has been destroyed
+		return;
+	}
 
 	FVector CameraLocation = OwningController->PlayerCameraManager->GetCameraLocation();
 

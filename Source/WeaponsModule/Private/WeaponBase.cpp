@@ -62,7 +62,9 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 		FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
 		Params.AddIgnoredActor(this);
 
-		AActor* ParentActor = GetAttachParentActor();
+		AActor* const ParentActor = GetAttachParentActor();
+		check(ParentActor);
+
 		Params.AddIgnoredActor(ParentActor);
 
 		if (APawn* const ParentPawn = Cast<APawn>(ParentActor))
@@ -91,7 +93,7 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 
 				// Using Unreal's built-in damage system
 				FPointDamageEvent DamageEvent(WeaponData.Damage, Hit, -Dir, UDamageType::StaticClass());
-				HitActor->TakeDamage(WeaponData.Damage, DamageEvent, GetInstigatorController(), this);
+				HitActor->TakeDamage(WeaponData.Damage, DamageEvent, ParentActor->GetInstigatorController(), this);
 			}
 		}
 

@@ -52,7 +52,7 @@ bool UBTDecorator_HasLineOfSight::HasLineOfSight(UBehaviorTreeComponent& OwnerCo
 		else if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass())
 		{
 			TargetActor = Cast<AActor>(BlackboardComp->GetValueAsObject(BlackboardKey.SelectedKeyName));
-			if (ensureAlways(TargetActor))
+			if (TargetActor)
 			{
 				FRotator Rotation;
 				TargetActor->GetActorEyesViewPoint(TargetLocation, Rotation);

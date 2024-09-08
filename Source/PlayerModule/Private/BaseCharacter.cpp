@@ -456,7 +456,9 @@ void ABaseCharacter::EquipSecondary()
 
 float ABaseCharacter::InternalTakePointDamage(float Damage, FPointDamageEvent const& PointDamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-	if (PointDamageEvent.HitInfo.BoneName.ToString().Contains("HEAD"))
+	check(EventInstigator);
+	// Only the player can deal headshot damage
+	if (EventInstigator->IsPlayerController() && PointDamageEvent.HitInfo.BoneName.ToString().Contains("HEAD"))
 	{
 		return 1000.f;
 	}
