@@ -103,6 +103,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "IK")
 	FVector LeftHandWeaponIKEffectorLocation = FVector::ZeroVector;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "IK")
+	FRotator WeaponEffectorRotator = FRotator::ZeroRotator;
+
 	//////////////////////////////////////////////////////////////////////////
 	// Player Data
 	//////////////////////////////////////////////////////////////////////////

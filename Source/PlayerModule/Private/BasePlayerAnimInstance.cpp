@@ -48,6 +48,11 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 	DisplacementLastFrame = (OwningPawn->GetActorLocation() - WorldLocation).Size();
 	WorldLocation = OwningPawn->GetActorLocation();
 
+	// TODO: Rather than the aim rotation be the control rotation. Calculate the rotation needed for the gun to point at the crosshair
+	// We cannot assume that the aimoffset rotation means that the gun is pointing in that rotation
+	// For example, if the aim offset is 90 degrees left, the gun might be pointing 83 degrees left.
+	// We need to over/under correct the aim offset to make the gun point in the right direction
+
 	// Get our base aim rotation and convert it to local space
 	LocalAimRotation = (OwningPawn->GetControlRotation() + OwningPawn->GetActorRotation().GetInverse());
 	LocalAimRotation = FRotator(
@@ -129,20 +134,47 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 		OrientationAngle = MovementDirection - OrientationAngleMod;
 	}
 
-	if (AWeaponBase* const Weapon = PlayerCharacter->GetWeaponInSocket(ABaseCharacter::EquippedWeaponSocket))
-	{
-		if (USkeletalMeshComponent* const WeaponMesh = Weapon->GetMesh())
-		{
-			if (USkeletalMeshComponent* const CharacterMesh = PlayerCharacter->GetMesh())
-			{
-				LeftHandWeaponIKEffectorLocation = WeaponMesh->GetSocketLocation(AWeaponBase::LeftHandSocket);
-			}
-		}
-	}
-
 	if (PlayerCharacter->GetController())
 	{
 		bIsAIControlled = PlayerCharacter->GetController()->IsA<AAIController>();
+
+		if (AWeaponBase* const Weapon = PlayerCharacter->GetWeaponInSocket(ABaseCharacter::EquippedWeaponSocket))
+		{
+			if (USkeletalMeshComponent* const WeaponMesh = Weapon->GetMesh())
+			{
+				if (USkeletalMeshComponent* const CharacterMesh = PlayerCharacter->GetMesh())
+				{
+					LeftHandWeaponIKEffectorLocation = WeaponMesh->GetSocketLocation(AWeaponBase::LeftHandSocket);
+				}
+			}
+
+			// TODO:
+			// This is okay, it does point the gun in the correct direction
+			// We have to be particular as to when this is enabled. Currently a lot of movement looks broken
+			// Because it is trying to keep the gun facing the correct direction
+			// We need a better way to toggle this and I dont want to have to make a curve in every anim when we should toggle it
+			if (APlayerController* const PlayerController = Cast<APlayerController>(PlayerCharacter->GetController()))
+			{
+				int32 ViewportX, ViewportY;
+				PlayerController->GetViewportSize(ViewportX, ViewportY);
+				FVector2D ViewportCenter(ViewportX / 2, ViewportY / 2);
+				FVector2D AimScreenSpace = ViewportCenter + Weapon->GetRecoilOffset();
+				FVector	  BulletWorldLocation, BulletWorldDirection;
+				PlayerController->DeprojectScreenPositionToWorld(AimScreenSpace.X, AimScreenSpace.Y, BulletWorldLocation, BulletWorldDirection);
+
+				BulletWorldDirection = BulletWorldDirection.RotateAngleAxis(180, FVector::ZAxisVector);
+
+				WeaponEffectorRotator = BulletWorldDirection.Rotation();
+				WeaponEffectorRotator.Pitch *= -1;
+			}
+			else if (AAIController* const AIController = Cast<AAIController>(PlayerCharacter->GetController()))
+			{
+				FVector BulletWorldDirection = PlayerCharacter->GetControlRotation().Vector().RotateAngleAxis(180, FVector::ZAxisVector);
+
+				WeaponEffectorRotator = BulletWorldDirection.Rotation();
+				WeaponEffectorRotator.Pitch *= -1;
+			}
+		}
 	}
 }
 
