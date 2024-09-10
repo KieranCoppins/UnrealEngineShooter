@@ -103,13 +103,6 @@ bool AWeaponBase::Fire(const FVector TargetLocation)
 		FireCooldown = 60.f / WeaponData.RateOfFire;
 		ShotsFired++;
 
-		// Play animation
-		if (WeaponData.GunFireMontage && Mesh->GetAnimInstance())
-		{
-			const float PlayRate = WeaponData.GunFireMontage->GetSectionLength(0) / FireCooldown;
-			Mesh->GetAnimInstance()->Montage_Play(WeaponData.GunFireMontage, PlayRate);
-		}
-
 		return true;
 	}
 

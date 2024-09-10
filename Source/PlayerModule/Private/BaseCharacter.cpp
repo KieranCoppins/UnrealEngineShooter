@@ -384,7 +384,16 @@ bool ABaseCharacter::Shoot(const FVector& Location)
 		{
 			if (UAnimInstance* const AnimInstance = GetAnimInstance())
 			{
-				AnimInstance->Montage_Play(HeldWeapon->GetWeaponData().FireMontage);
+				const FWeaponData& WeaponData = HeldWeapon->GetWeaponData();
+				AnimInstance->Montage_Play(WeaponData.FireMontage);
+
+				USkeletalMeshComponent* const WeaponMesh = HeldWeapon->GetMesh();
+
+				if (ensureAlways(WeaponMesh) && ensureAlways(WeaponMesh->GetAnimInstance()))
+				{
+					const float PlayRate = WeaponData.GunFireMontage->GetSectionLength(0) / (60.f / WeaponData.RateOfFire);
+					WeaponMesh->GetAnimInstance()->Montage_Play(WeaponData.GunFireMontage, PlayRate);
+				}
 			}
 			return true;
 		}
@@ -401,6 +410,14 @@ bool ABaseCharacter::Reload()
 			if (!AnimInstance->Montage_IsPlaying(HeldWeapon->GetWeaponData().ReloadMontage))
 			{
 				AnimInstance->Montage_Play(HeldWeapon->GetWeaponData().ReloadMontage);
+
+				USkeletalMeshComponent* const WeaponMesh = HeldWeapon->GetMesh();
+
+				if (ensureAlways(WeaponMesh) && ensureAlways(WeaponMesh->GetAnimInstance()))
+				{
+					WeaponMesh->GetAnimInstance()->Montage_Play(HeldWeapon->GetWeaponData().GunReloadMontage);
+				}
+
 				return true;
 			}
 		}
