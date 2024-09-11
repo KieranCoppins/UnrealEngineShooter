@@ -259,6 +259,14 @@ void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
 		HolsterWeapon(*HeldWeapon);
 	}
 
+	if (UAnimInstance* const AnimInstance = GetAnimInstance())
+	{
+		if (Weapon.GetWeaponData().EquipMontage)
+		{
+			AnimInstance->Montage_Play(Weapon.GetWeaponData().EquipMontage);
+		}
+	}
+
 	Weapon.GetMesh()->SetSimulatePhysics(false);
 	GetMesh()->LinkAnimClassLayers(Weapon.GetWeaponData().AnimBlueprint);
 	GetMesh()->UnlinkAnimClassLayers(UnarmedAnimBlueprint);
@@ -303,9 +311,21 @@ float ABaseCharacter::GetWalkSpeed() const
 
 void ABaseCharacter::OnDeath(AActor* const DeathSource)
 {
+
+	// Drop all weapons
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
 		DropWeapon(*HeldWeapon);
+	}
+
+	if (AWeaponBase* const PrimaryWeapon = GetWeaponInSocket(PrimaryWeaponSocket))
+	{
+		DropWeapon(*PrimaryWeapon);
+	}
+
+	if (AWeaponBase* const SecondaryWeapon = GetWeaponInSocket(SecondaryWeaponSocket))
+	{
+		DropWeapon(*SecondaryWeapon);
 	}
 }
 
