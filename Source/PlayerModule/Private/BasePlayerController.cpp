@@ -12,6 +12,53 @@ ABasePlayerController::ABasePlayerController()
 {
 }
 
+bool ABasePlayerController::GetWeaponFireTargetLocation(FVector& OutTargetLocation) const
+{
+	AWeaponBase* HeldWeapon = nullptr;
+	if (!PossessedCharacter || !PossessedCharacter->TryGetWeaponInSocket(HeldWeapon, ABaseCharacter::EquippedWeaponSocket))
+	{
+		return false;
+	}
+	const UCameraComponent* const FollowCamera = PossessedCharacter->GetFollowCamera();
+	if (!ensureAlways(FollowCamera))
+	{
+		return false;
+	}
+
+	// Get center of viewport
+	int32 ViewportX, ViewportY;
+	GetViewportSize(ViewportX, ViewportY);
+	FVector2D ViewportCenter(ViewportX / 2, ViewportY / 2);
+	FVector2D AimScreenSpace = ViewportCenter + HeldWeapon->GetRecoilOffset();
+	FVector	  WorldLocation, WorldDirection;
+	DeprojectScreenPositionToWorld(AimScreenSpace.X, AimScreenSpace.Y, WorldLocation, WorldDirection);
+
+	OutTargetLocation = WorldLocation + WorldDirection * HeldWeapon->GetWeaponData().Range;
+
+	FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
+	Params.AddIgnoredActor(this);
+	TArray<AActor*> AttachedActors;
+	GetAttachedActors(AttachedActors, true);
+	for (AActor* AttachedActor : AttachedActors)
+	{
+		Params.AddIgnoredActor(AttachedActor);
+	}
+
+	FHitResult Hit;
+	if (GetWorld()->LineTraceSingleByChannel(
+			Hit,
+			FollowCamera->GetComponentLocation(),
+			OutTargetLocation,
+			ECC_Bullet,
+			Params))
+	{
+		// Overshoot a tad for minor animation movements on targets
+		OutTargetLocation = Hit.Location + (FollowCamera->GetForwardVector() * 10.f);
+	}
+
+	return true;
+}
+
 void ABasePlayerController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
@@ -119,38 +166,9 @@ void ABasePlayerController::Shoot(const FInputActionValue& Value)
 
 		HeldWeapon->SetTriggerPulled(bTriggerPulled);
 
-		if (const UCameraComponent* const FollowCamera = PossessedCharacter->GetFollowCamera())
+		FVector HitLocation;
+		if (GetWeaponFireTargetLocation(HitLocation))
 		{
-			// Get center of viewport
-			int32 ViewportX, ViewportY;
-			GetViewportSize(ViewportX, ViewportY);
-			FVector2D ViewportCenter(ViewportX / 2, ViewportY / 2);
-			FVector2D AimScreenSpace = ViewportCenter + HeldWeapon->GetRecoilOffset();
-			FVector	  WorldLocation, WorldDirection;
-			DeprojectScreenPositionToWorld(AimScreenSpace.X, AimScreenSpace.Y, WorldLocation, WorldDirection);
-
-			FVector HitLocation = WorldLocation + WorldDirection * HeldWeapon->GetWeaponData().Range;
-
-			FCollisionQueryParams Params = FCollisionQueryParams::DefaultQueryParam;
-			Params.AddIgnoredActor(this);
-			TArray<AActor*> AttachedActors;
-			GetAttachedActors(AttachedActors, true);
-			for (AActor* AttachedActor : AttachedActors)
-			{
-				Params.AddIgnoredActor(AttachedActor);
-			}
-
-			FHitResult Hit;
-			if (GetWorld()->LineTraceSingleByChannel(
-					Hit,
-					FollowCamera->GetComponentLocation(),
-					HitLocation,
-					ECC_Bullet,
-					Params))
-			{
-				HitLocation = Hit.ImpactPoint + (FollowCamera->GetForwardVector() * 10.f);
-			}
-
 			PossessedCharacter->Shoot(HitLocation);
 		}
 	}

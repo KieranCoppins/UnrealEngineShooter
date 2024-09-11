@@ -21,6 +21,9 @@ class PLAYERMODULE_API ABasePlayerController : public APlayerController
 public:
 	ABasePlayerController();
 
+	UFUNCTION(BlueprintCallable)
+	bool GetWeaponFireTargetLocation(FVector& OutTargetLocation) const;
+
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void SetupInputComponent() override;
