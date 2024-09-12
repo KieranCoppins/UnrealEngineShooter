@@ -311,7 +311,6 @@ float ABaseCharacter::GetWalkSpeed() const
 
 void ABaseCharacter::OnDeath(AActor* const DeathSource)
 {
-
 	// Drop all weapons
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{

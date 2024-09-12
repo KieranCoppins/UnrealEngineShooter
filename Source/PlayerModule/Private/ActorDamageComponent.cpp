@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "ActorDamageComponent.h"
+#include "BasePlayerController.h"
 
 // Sets default values for this component's properties
 UActorDamageComponent::UActorDamageComponent()
@@ -29,6 +30,18 @@ void UActorDamageComponent::TakeAnyDamage(AActor* const DamagedActor, float Dama
 	{
 		OnDeath.Broadcast(DamageCauser);
 		Die(DamageCauser);
+
+		if (ABasePlayerController* const PlayerController = Cast<ABasePlayerController>(InstigatedBy))
+		{
+			PlayerController->OnKilledActor.Broadcast(DamagedActor);
+		}
+	}
+	else
+	{
+		if (ABasePlayerController* const PlayerController = Cast<ABasePlayerController>(InstigatedBy))
+		{
+			PlayerController->OnDamagedActor.Broadcast(DamagedActor);
+		}
 	}
 }
 

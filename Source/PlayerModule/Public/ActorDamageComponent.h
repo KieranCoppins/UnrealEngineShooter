@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "GameFramework/Controller.h"
 #include "ActorDamageComponent.generated.h"
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnDeathSignature, AActor* const);

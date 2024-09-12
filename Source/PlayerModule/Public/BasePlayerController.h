@@ -10,6 +10,10 @@
 class UInputAction;
 struct FInputActionValue;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnKilledActor, AActor* const, ActorKilled);
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamagedActor, AActor* const, ActorDamaged);
+
 /**
  *
  */
@@ -23,6 +27,12 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	bool GetWeaponFireTargetLocation(FVector& OutTargetLocation) const;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnKilledActor OnKilledActor;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnDamagedActor OnDamagedActor;
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
