@@ -16,21 +16,23 @@ AWeaponBase::AWeaponBase()
 	PrimaryActorTick.bStartWithTickEnabled = true;
 }
 
+void AWeaponBase::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+
+	RefreshWeaponData();
+}
+
+void AWeaponBase::PreInitializeComponents()
+{
+	Super::PreInitializeComponents();
+
+	RefreshWeaponData();
+}
+
 void AWeaponBase::BeginPlay()
 {
 	Super::BeginPlay();
-
-	if (WeaponDataTable)
-	{
-		if (const FWeaponData* const Data = WeaponDataTable->FindRow<FWeaponData>(WeaponName, TEXT("")))
-		{
-			WeaponData = *Data;
-			Mesh->SetSkeletalMesh(WeaponData.Mesh);
-			Mesh->SetAnimInstanceClass(WeaponData.GunAnimBlueprint);
-			CurrentClip = WeaponData.ClipSize;
-			CurrentAmmo = WeaponData.MaxAmmo - WeaponData.ClipSize;
-		}
-	}
 }
 
 void AWeaponBase::Tick(float DeltaTime)
@@ -44,6 +46,24 @@ void AWeaponBase::Tick(float DeltaTime)
 	if (FireCooldown < 0.f)
 	{
 		FireCooldown = 0.f;
+	}
+}
+
+void AWeaponBase::LoadWeaponData(FDataTableRowHandle NewWeaponData)
+{
+	WeaponDataHandle = NewWeaponData;
+	RefreshWeaponData();
+}
+
+void AWeaponBase::RefreshWeaponData()
+{
+	if (const FWeaponData* const Data = WeaponDataHandle.GetRow<FWeaponData>(TEXT("")))
+	{
+		WeaponData = *Data;
+		Mesh->SetSkeletalMesh(WeaponData.Mesh);
+		Mesh->SetAnimInstanceClass(WeaponData.GunAnimBlueprint);
+		CurrentClip = WeaponData.ClipSize;
+		CurrentAmmo = WeaponData.MaxAmmo - WeaponData.ClipSize;
 	}
 }
 
@@ -156,7 +176,7 @@ FVector AWeaponBase::GetInteractableLocation() const
 
 bool AWeaponBase::IsInteractable() const
 {
-	return GetAttachParentActor() == nullptr;
+	return GetAttachParentActor() == nullptr && CurrentAmmo > 0;
 }
 
 FName AWeaponBase::GetName() const

@@ -57,11 +57,14 @@ class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAg
 	//////////////////////////////////////////////////////////////////////////
 	// Spawn Data
 
-	UPROPERTY(EditAnywhere, Category = "Spawn Data", meta = (AllowPrivateAccess = "true"))
-	TSubclassOf<AWeaponBase> SpawnPrimaryWeapon;
+	UPROPERTY(EditDefaultsOnly, Category = "Spawn Data", meta = (AllowPrivateAccess = "true"))
+	TSubclassOf<AWeaponBase> WeaponBP;
 
 	UPROPERTY(EditAnywhere, Category = "Spawn Data", meta = (AllowPrivateAccess = "true"))
-	TSubclassOf<AWeaponBase> SpawnSecondaryWeapon;
+	FDataTableRowHandle SpawnPrimaryWeapon;
+
+	UPROPERTY(EditAnywhere, Category = "Spawn Data", meta = (AllowPrivateAccess = "true"))
+	FDataTableRowHandle SpawnSecondaryWeapon;
 
 public:
 	ABaseCharacter();

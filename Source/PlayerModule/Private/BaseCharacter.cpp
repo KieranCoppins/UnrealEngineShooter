@@ -217,17 +217,32 @@ void ABaseCharacter::BeginPlay()
 	// Initialise Vars
 	DesiredSpringArmLength = CameraBoom->TargetArmLength;
 
+	FActorSpawnParameters WeaponSpawnParams;
+
 	// Spawn Weapons
-	if (SpawnPrimaryWeapon)
+	if (!SpawnPrimaryWeapon.IsNull())
 	{
-		AWeaponBase* const SpawnedPrimaryWeapon = GetWorld()->SpawnActor<AWeaponBase>(SpawnPrimaryWeapon, GetActorLocation(), GetActorRotation());
+		WeaponSpawnParams.CustomPreSpawnInitalization = [this](AActor* Actor) {
+			if (AWeaponBase* Weapon = Cast<AWeaponBase>(Actor))
+			{
+				Weapon->LoadWeaponData(SpawnPrimaryWeapon);
+			}
+		};
+		AWeaponBase* const SpawnedPrimaryWeapon = GetWorld()->SpawnActor<AWeaponBase>(WeaponBP, GetActorLocation(), GetActorRotation(), WeaponSpawnParams);
 		PickUpWeapon(SpawnedPrimaryWeapon);
 	}
 
 	// Spawn Secondary Weapon
-	if (SpawnSecondaryWeapon)
+	if (!SpawnSecondaryWeapon.IsNull())
 	{
-		AWeaponBase* const SpawnedSecondaryWeapon = GetWorld()->SpawnActor<AWeaponBase>(SpawnSecondaryWeapon, GetActorLocation(), GetActorRotation());
+		WeaponSpawnParams.CustomPreSpawnInitalization = [this](AActor* Actor) {
+			if (AWeaponBase* Weapon = Cast<AWeaponBase>(Actor))
+			{
+				Weapon->LoadWeaponData(SpawnSecondaryWeapon);
+			}
+		};
+		AWeaponBase* const SpawnedSecondaryWeapon = GetWorld()->SpawnActor<AWeaponBase>(WeaponBP, GetActorLocation(), GetActorRotation(), WeaponSpawnParams);
+		SpawnedSecondaryWeapon->LoadWeaponData(SpawnSecondaryWeapon);
 		PickUpWeapon(SpawnedSecondaryWeapon);
 	}
 }
@@ -312,6 +327,7 @@ void ABaseCharacter::DropWeapon(AWeaponBase& Weapon)
 	GetMesh()->LinkAnimClassLayers(UnarmedAnimBlueprint);
 	Weapon.GetMesh()->SetPhysicsAsset(Weapon.GetWeaponData().NormalPhysicsAsset, true);
 	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	Weapon.OnWeaponDetached.Broadcast();
 
 	if (&Weapon == LastEquippedWeapon)
 	{
@@ -325,6 +341,7 @@ void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& Sock
 {
 	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	Weapon.AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
+	Weapon.OnWeaponAttached.Broadcast();
 }
 
 float ABaseCharacter::GetRunSpeed() const

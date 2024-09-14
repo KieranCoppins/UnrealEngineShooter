@@ -8,6 +8,8 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponFireSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponReloadSignature);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponAttached);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponDetached);
 
 UCLASS()
 class WEAPONSMODULE_API AWeaponBase : public AActor, public IInteractableInterface
@@ -17,9 +19,19 @@ class WEAPONSMODULE_API AWeaponBase : public AActor, public IInteractableInterfa
 public:
 	AWeaponBase();
 
+	/** Allows us to set weapon data in editor */
+	virtual void OnConstruction(const FTransform& Transform) override;
+
+	/** We must also set the data again here, it appears that weapon data gets reset somewhere? */
+	virtual void PreInitializeComponents() override;
+
 	virtual void BeginPlay() override;
 
 	virtual void Tick(float DeltaTime) override;
+
+	/** Allows us to manually load weapon data */
+	void LoadWeaponData(FDataTableRowHandle NewWeaponData);
+	void RefreshWeaponData();
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	virtual bool Fire(const FVector TargetLocation);
@@ -65,14 +77,17 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual FName GetName() const override;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
-	FName WeaponName;
-
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnWeaponFireSignature OnWeaponFire;
 
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnWeaponReloadSignature OnWeaponReload;
+
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnWeaponAttached OnWeaponAttached;
+
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnWeaponDetached OnWeaponDetached;
 
 protected:
 	uint8 CurrentAmmo = 0;
@@ -84,8 +99,8 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	FWeaponData WeaponData;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
-	class UDataTable* WeaponDataTable;
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	FDataTableRowHandle WeaponDataHandle;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Components")
 	class USkeletalMeshComponent* Mesh;
