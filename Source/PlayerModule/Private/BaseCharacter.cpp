@@ -216,6 +216,20 @@ void ABaseCharacter::BeginPlay()
 
 	// Initialise Vars
 	DesiredSpringArmLength = CameraBoom->TargetArmLength;
+
+	// Spawn Weapons
+	if (SpawnPrimaryWeapon)
+	{
+		AWeaponBase* const SpawnedPrimaryWeapon = GetWorld()->SpawnActor<AWeaponBase>(SpawnPrimaryWeapon, GetActorLocation(), GetActorRotation());
+		PickUpWeapon(SpawnedPrimaryWeapon);
+	}
+
+	// Spawn Secondary Weapon
+	if (SpawnSecondaryWeapon)
+	{
+		AWeaponBase* const SpawnedSecondaryWeapon = GetWorld()->SpawnActor<AWeaponBase>(SpawnSecondaryWeapon, GetActorLocation(), GetActorRotation());
+		PickUpWeapon(SpawnedSecondaryWeapon);
+	}
 }
 
 void ABaseCharacter::Tick(float DeltaTime)

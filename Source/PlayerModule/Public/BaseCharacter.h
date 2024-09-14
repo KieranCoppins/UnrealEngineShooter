@@ -54,6 +54,15 @@ class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAg
 	UPROPERTY(EditDefaultsOnly, Category = "Animation")
 	TSubclassOf<UAnimInstance> UnarmedAnimBlueprint;
 
+	//////////////////////////////////////////////////////////////////////////
+	// Spawn Data
+
+	UPROPERTY(EditAnywhere, Category = "Spawn Data", meta = (AllowPrivateAccess = "true"))
+	TSubclassOf<AWeaponBase> SpawnPrimaryWeapon;
+
+	UPROPERTY(EditAnywhere, Category = "Spawn Data", meta = (AllowPrivateAccess = "true"))
+	TSubclassOf<AWeaponBase> SpawnSecondaryWeapon;
+
 public:
 	ABaseCharacter();
 
