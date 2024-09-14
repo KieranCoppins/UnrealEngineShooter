@@ -198,6 +198,13 @@ const bool ABaseCharacter::IsInCombat() const
 	return false;
 }
 
+const bool ABaseCharacter::IsSprinting() const
+{
+	check(GetCharacterMovement());
+
+	return GetCharacterMovement()->MaxWalkSpeed == GetRunSpeed();
+}
+
 void ABaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();

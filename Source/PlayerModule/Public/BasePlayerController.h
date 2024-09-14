@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "InteractableInterface.h"
 
 #include "BasePlayerController.generated.h"
 
@@ -28,6 +29,15 @@ public:
 	UFUNCTION(BlueprintCallable)
 	bool GetWeaponFireTargetLocation(FVector& OutTargetLocation) const;
 
+	UFUNCTION(BlueprintCallable)
+	void AddInteractable(TScriptInterface<IInteractableInterface> Item);
+
+	UFUNCTION(BlueprintCallable)
+	void RemoveInteractable(TScriptInterface<IInteractableInterface> Item);
+
+	UFUNCTION(BlueprintCallable)
+	TScriptInterface<IInteractableInterface> GetFocusedInteractable() const;
+
 	UPROPERTY(BlueprintAssignable)
 	FOnKilledActor OnKilledActor;
 
@@ -49,6 +59,7 @@ private:
 	void StopJumping(const FInputActionValue& Value);
 	void EquipPrimary(const FInputActionValue& Value);
 	void EquipSecondary(const FInputActionValue& Value);
+	void Interact(const FInputActionValue& Value);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Input
@@ -86,5 +97,10 @@ private:
 	UPROPERTY(EditAnywhere, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* EquipSecondaryAction;
 
+	UPROPERTY(EditAnywhere, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* InteractAction;
+
 	class ABaseCharacter* PossessedCharacter;
+
+	TArray<TScriptInterface<IInteractableInterface>> Interactables;
 };

@@ -59,6 +59,52 @@ bool ABasePlayerController::GetWeaponFireTargetLocation(FVector& OutTargetLocati
 	return true;
 }
 
+void ABasePlayerController::AddInteractable(TScriptInterface<IInteractableInterface> Item)
+{
+	check(Item);
+	if (Item->IsInteractable())
+	{
+		Interactables.Add(Item);
+	}
+}
+
+void ABasePlayerController::RemoveInteractable(TScriptInterface<IInteractableInterface> Item)
+{
+	check(Item);
+	Interactables.Remove(Item);
+}
+
+TScriptInterface<IInteractableInterface> ABasePlayerController::GetFocusedInteractable() const
+{
+	if (!PossessedCharacter)
+	{
+		return nullptr;
+	}
+
+	const UCameraComponent* FollowCamera = PossessedCharacter->GetFollowCamera();
+	check(FollowCamera);
+
+	const FVector CameraLocation = FollowCamera->GetComponentLocation();
+	const FVector CameraDirection = FollowCamera->GetForwardVector();
+
+	float									 BestDot = -1.f;
+	TScriptInterface<IInteractableInterface> BestInteractable = nullptr;
+	for (TScriptInterface<IInteractableInterface> Interactable : Interactables)
+	{
+		// Calculate the direction to the interactable
+		const FVector InteractableLocation = Interactable->GetInteractableLocation();
+		const FVector DirectionToInteractable = (InteractableLocation - CameraLocation).GetSafeNormal();
+		const float	  Dot = FVector::DotProduct(DirectionToInteractable, CameraDirection);
+		if (Dot > BestDot)
+		{
+			BestDot = Dot;
+			BestInteractable = Interactable;
+		}
+	}
+
+	return BestInteractable;
+}
+
 void ABasePlayerController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
@@ -105,6 +151,9 @@ void ABasePlayerController::SetupInputComponent()
 		// Weapon Swapping
 		EnhancedInputComponent->BindAction(EquipPrimaryAction, ETriggerEvent::Triggered, this, &ABasePlayerController::EquipPrimary);
 		EnhancedInputComponent->BindAction(EquipSecondaryAction, ETriggerEvent::Triggered, this, &ABasePlayerController::EquipSecondary);
+
+		// Interacting
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &ABasePlayerController::Interact);
 	}
 }
 
@@ -186,7 +235,12 @@ void ABasePlayerController::Sprint(const FInputActionValue& Value)
 {
 	if (PossessedCharacter)
 	{
-		PossessedCharacter->Sprint(Value.Get<bool>());
+		bool bStartSprinting = Value.Get<bool>();
+		if (bStartSprinting)
+		{
+			bStartSprinting = !PossessedCharacter->IsSprinting();
+		}
+		PossessedCharacter->Sprint(bStartSprinting);
 	}
 }
 
@@ -219,5 +273,23 @@ void ABasePlayerController::EquipSecondary(const FInputActionValue& Value)
 	if (PossessedCharacter)
 	{
 		PossessedCharacter->EquipSecondary();
+	}
+}
+
+void ABasePlayerController::Interact(const FInputActionValue& Value)
+{
+	if (TScriptInterface<IInteractableInterface> const Interactable = GetFocusedInteractable())
+	{
+		// Special case for weapons - I dont like this but the weapon has no reference to the player
+		if (AWeaponBase* const Weapon = Cast<AWeaponBase>(&*Interactable))
+		{
+			PossessedCharacter->PickUpWeapon(Weapon);
+			RemoveInteractable(Interactable);
+			return;
+		}
+		else
+		{
+			Interactable->Interact(PossessedCharacter);
+		}
 	}
 }

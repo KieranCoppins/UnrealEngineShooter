@@ -145,5 +145,24 @@ void AWeaponBase::SetTriggerPulled(const bool Value)
 	}
 }
 
+void AWeaponBase::Interact(AActor* const Interactor)
+{
+}
+
+FVector AWeaponBase::GetInteractableLocation() const
+{
+	return GetActorLocation();
+}
+
+bool AWeaponBase::IsInteractable() const
+{
+	return GetAttachParentActor() == nullptr;
+}
+
+FName AWeaponBase::GetName() const
+{
+	return WeaponData.Name;
+}
+
 const FName AWeaponBase::MuzzleSocket = "MUZZLE_SLOT";
 const FName AWeaponBase::LeftHandSocket = "LEFT_HAND_SLOT";

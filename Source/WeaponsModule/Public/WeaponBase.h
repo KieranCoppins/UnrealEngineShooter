@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "WeaponData.h"
+#include "InteractableInterface.h"
 
 #include "WeaponBase.generated.h"
 
@@ -9,7 +10,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponFireSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponReloadSignature);
 
 UCLASS()
-class WEAPONSMODULE_API AWeaponBase : public AActor
+class WEAPONSMODULE_API AWeaponBase : public AActor, public IInteractableInterface
 {
 	GENERATED_BODY()
 
@@ -48,6 +49,21 @@ public:
 	void SetTriggerPulled(const bool Value);
 
 	int GetShotsFired() const { return ShotsFired; }
+
+	//////////////////////////////////////////////////////////////////////////
+	// IInteractableInterfaceImpl
+
+	UFUNCTION(BlueprintCallable)
+	virtual void Interact(AActor* const Interactor) override;
+
+	UFUNCTION(BlueprintCallable)
+	virtual FVector GetInteractableLocation() const override;
+
+	UFUNCTION(BlueprintCallable)
+	virtual bool IsInteractable() const override;
+
+	UFUNCTION(BlueprintCallable)
+	virtual FName GetName() const override;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	FName WeaponName;
