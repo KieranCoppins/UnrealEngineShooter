@@ -382,7 +382,12 @@ UAnimInstance* ABaseCharacter::GetAnimInstance() const
 
 void ABaseCharacter::Aim(const bool bAim)
 {
-	bIsAiming = bAim;
+	if (bAim != bIsAiming)
+	{
+		bIsAiming = bAim;
+		OnAimStateChanged.Broadcast(bIsAiming);
+	}
+
 	if (bIsAiming)
 	{
 		DesiredSpringArmLength = AimingSpringArmLength;

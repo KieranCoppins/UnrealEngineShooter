@@ -20,6 +20,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponEquipSignature, AWeaponBase
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponHolsterSignature, AWeaponBase* const, Weapon);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponDropSignature, AWeaponBase* const, Weapon);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAimState, bool, IsAiming);
+
 class UInputAction;
 struct FInputActionValue;
 
@@ -120,7 +122,7 @@ public:
 	void EquipSecondary();
 
 	//////////////////////////////////////////////////////////////////////////
-	// Weapon Events
+	// Events
 
 	UPROPERTY(BlueprintAssignable)
 	FOnWeaponEquipSignature OnWeaponEquip;
@@ -130,6 +132,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnWeaponDropSignature OnWeaponDrop;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnAimState OnAimStateChanged;
 
 protected:
 	virtual float InternalTakePointDamage(float Damage, FPointDamageEvent const& PointDamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
