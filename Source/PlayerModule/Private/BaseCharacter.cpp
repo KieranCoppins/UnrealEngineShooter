@@ -116,7 +116,7 @@ void ABaseCharacter::GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRo
 	}
 }
 
-void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
+void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon)
 {
 	if (Weapon == nullptr)
 	{
@@ -147,7 +147,7 @@ void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon) const
 	EquipWeapon(*Weapon);
 }
 
-void ABaseCharacter::SwapWeapon() const
+void ABaseCharacter::SwapWeapon()
 {
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
@@ -252,7 +252,7 @@ void ABaseCharacter::Tick(float DeltaTime)
 	}
 }
 
-void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
+void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon)
 {
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
 	{
@@ -271,6 +271,7 @@ void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon) const
 	GetMesh()->LinkAnimClassLayers(Weapon.GetWeaponData().AnimBlueprint);
 	GetMesh()->UnlinkAnimClassLayers(UnarmedAnimBlueprint);
 	AttachWeaponToSocket(Weapon, EquippedWeaponSocket);
+	LastEquippedWeapon = &Weapon;
 	OnWeaponEquip.Broadcast(&Weapon);
 }
 
@@ -283,13 +284,19 @@ void ABaseCharacter::HolsterWeapon(AWeaponBase& Weapon) const
 	OnWeaponHoster.Broadcast(&Weapon);
 }
 
-void ABaseCharacter::DropWeapon(AWeaponBase& Weapon) const
+void ABaseCharacter::DropWeapon(AWeaponBase& Weapon)
 {
 	Weapon.GetMesh()->SetSimulatePhysics(true);
 	GetMesh()->UnlinkAnimClassLayers(Weapon.GetWeaponData().AnimBlueprint);
 	GetMesh()->LinkAnimClassLayers(UnarmedAnimBlueprint);
 	Weapon.GetMesh()->SetPhysicsAsset(Weapon.GetWeaponData().NormalPhysicsAsset, true);
 	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+
+	if (&Weapon == LastEquippedWeapon)
+	{
+		LastEquippedWeapon = nullptr;
+	}
+
 	OnWeaponDrop.Broadcast(&Weapon);
 }
 
@@ -392,6 +399,12 @@ void ABaseCharacter::Aim(const bool bAim)
 	{
 		DesiredSpringArmLength = AimingSpringArmLength;
 		GetCharacterMovement()->MaxWalkSpeed = AimingWalkSpeed;
+
+		AWeaponBase* EquippedWeapon = GetWeaponInSocket(EquippedWeaponSocket);
+		if (!EquippedWeapon && LastEquippedWeapon)
+		{
+			EquipWeapon(*LastEquippedWeapon);
+		}
 	}
 	else
 	{

@@ -72,10 +72,10 @@ public:
 	// UFUNCTIONS
 
 	UFUNCTION(BlueprintCallable)
-	void PickUpWeapon(AWeaponBase* const Weapon) const;
+	void PickUpWeapon(AWeaponBase* const Weapon);
 
 	UFUNCTION(BlueprintCallable)
-	void SwapWeapon() const;
+	void SwapWeapon();
 
 	UFUNCTION(BlueprintCallable, BlueprintPure = false, meta = (ExpandBoolAsExecs = "ReturnValue"))
 	bool TryGetWeaponInSocket(AWeaponBase*& OutWeapon, FName SocketName) const;
@@ -144,9 +144,9 @@ protected:
 
 	virtual void Tick(float DeltaTime) override;
 
-	void EquipWeapon(AWeaponBase& Weapon) const;
+	void EquipWeapon(AWeaponBase& Weapon);
 	void HolsterWeapon(AWeaponBase& Weapon) const;
-	void DropWeapon(AWeaponBase& Weapon) const;
+	void DropWeapon(AWeaponBase& Weapon);
 
 	void AttachWeaponToSocket(AWeaponBase& Weapon, const FName& SocketName) const;
 
@@ -199,6 +199,8 @@ private:
 	void OnDeath(AActor* const DeathSource);
 
 	float DesiredSpringArmLength = 0.0f;
+
+	AWeaponBase* LastEquippedWeapon = nullptr;
 
 public:
 	static const FName PrimaryWeaponSocket;
