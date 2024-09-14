@@ -206,6 +206,9 @@ protected:
 	EGameTeam TeamId;
 
 private:
+	UFUNCTION()
+	void UpdateMovementSpeed(ECombatMode NewCombatMode);
+
 	float GetRunSpeed() const;
 	float GetWalkSpeed() const;
 

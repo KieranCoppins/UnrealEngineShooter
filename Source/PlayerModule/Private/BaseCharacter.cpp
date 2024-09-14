@@ -217,8 +217,12 @@ void ABaseCharacter::BeginPlay()
 	// Initialise Vars
 	DesiredSpringArmLength = CameraBoom->TargetArmLength;
 
-	FActorSpawnParameters WeaponSpawnParams;
+	if (AUEShooter54GameState* const GameState = Cast<AUEShooter54GameState>(UGameplayStatics::GetGameState(GetWorld())))
+	{
+		GameState->OnCombatModeChanged.AddDynamic(this, &ABaseCharacter::UpdateMovementSpeed);
+	}
 
+	FActorSpawnParameters WeaponSpawnParams;
 	// Spawn Weapons
 	if (!SpawnPrimaryWeapon.IsNull())
 	{
@@ -342,6 +346,15 @@ void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& Sock
 	Weapon.DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	Weapon.AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
 	Weapon.OnWeaponAttached.Broadcast();
+}
+
+void ABaseCharacter::UpdateMovementSpeed(ECombatMode NewCombatMode)
+{
+	if (UCharacterMovementComponent* const MovementComponent = GetCharacterMovement())
+	{
+		MovementComponent->MaxWalkSpeed = GetWalkSpeed();
+		MovementComponent->MaxWalkSpeedCrouched = CrouchWalkSpeed;
+	}
 }
 
 float ABaseCharacter::GetRunSpeed() const
