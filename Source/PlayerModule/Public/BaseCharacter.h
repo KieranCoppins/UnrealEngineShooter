@@ -103,6 +103,7 @@ public:
 
 	const bool IsAiming() const { return bIsAiming; }
 	const bool IsSprinting() const;
+	const bool IsShoulderSwapped() const { return bInvertShoulder; }
 
 	const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	const class UCameraComponent*	 GetFollowCamera() const { return FollowCamera; }
@@ -121,6 +122,7 @@ public:
 
 	void Aim(const bool bAim);
 	void Sprint(const bool StartSprint);
+	void SwapShoulder();
 
 	UFUNCTION(BlueprintCallable, Category = "Interactions")
 	bool Shoot(const FVector& Location);
@@ -196,6 +198,12 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Camera")
 	float AimingSpringArmLength = 100.f;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Camera")
+	float RightShoulderOffset = 40.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Camera")
+	float LeftShoulderOffset = -20.f;
+
 	//////////////////////////////////////////////////////////////////////////
 	// AI
 
@@ -215,8 +223,11 @@ private:
 	void OnDeath(AActor* const DeathSource);
 
 	float DesiredSpringArmLength = 0.0f;
+	float DesiredSpringArmYOffset = 0.0f;
 
 	AWeaponBase* LastEquippedWeapon = nullptr;
+
+	bool bInvertShoulder = false;
 
 public:
 	static const FName PrimaryWeaponSocket;

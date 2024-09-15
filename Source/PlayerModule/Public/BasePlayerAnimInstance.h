@@ -106,6 +106,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "IK")
 	FRotator WeaponEffectorRotator = FRotator::ZeroRotator;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "IK")
+	bool bShoulderSwapped = false;
+
 	//////////////////////////////////////////////////////////////////////////
 	// Player Data
 	//////////////////////////////////////////////////////////////////////////

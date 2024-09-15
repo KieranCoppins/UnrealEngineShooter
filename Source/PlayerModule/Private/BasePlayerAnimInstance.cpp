@@ -38,6 +38,7 @@ void FBasePlayerAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, floa
 	InputVector = OwningPawn->GetLastMovementInputVector().GetClampedToSize(0.f, 1.f);
 	bCrouching = MovementComponent->IsCrouching();
 	bIsAiming = PlayerCharacter->IsAiming();
+	bShoulderSwapped = PlayerCharacter->IsShoulderSwapped();
 
 	// Calculate Locomotion States
 	float BasePlayRate = Speed / FMath::Clamp(InAnimInstance->GetCurveValue(TEXT("Speed")), 50.f, 1000.f);

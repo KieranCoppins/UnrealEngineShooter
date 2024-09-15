@@ -42,6 +42,7 @@ ABaseCharacter::ABaseCharacter()
 	CameraBoom->bUsePawnControlRotation = true;
 	DesiredSpringArmLength = CameraBoom->TargetArmLength;
 	DefaultSpringArmLength = CameraBoom->TargetArmLength;
+	DesiredSpringArmYOffset = CameraBoom->SocketOffset.Y;
 
 	// Create a follow camera
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
@@ -216,6 +217,7 @@ void ABaseCharacter::BeginPlay()
 
 	// Initialise Vars
 	DesiredSpringArmLength = CameraBoom->TargetArmLength;
+	DesiredSpringArmYOffset = CameraBoom->SocketOffset.Y;
 
 	if (AUEShooter54GameState* const GameState = Cast<AUEShooter54GameState>(UGameplayStatics::GetGameState(GetWorld())))
 	{
@@ -258,6 +260,11 @@ void ABaseCharacter::Tick(float DeltaTime)
 	if (DesiredSpringArmLength != CameraBoom->TargetArmLength)
 	{
 		CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength, DesiredSpringArmLength, DeltaTime, 10.f);
+	}
+
+	if (DesiredSpringArmYOffset != CameraBoom->SocketOffset.Y)
+	{
+		CameraBoom->SocketOffset.Y = FMath::FInterpTo(CameraBoom->SocketOffset.Y, DesiredSpringArmYOffset, DeltaTime, 10.f);
 	}
 
 	if (GetCharacterMovement()->GetLastInputVector().Length() > 0.f)
@@ -520,6 +527,22 @@ void ABaseCharacter::Sprint(const bool StartSprint)
 	{
 		MovementComponent->MaxWalkSpeed = StartSprint ? GetRunSpeed() : GetWalkSpeed();
 		MovementComponent->MaxWalkSpeedCrouched = StartSprint ? CrouchRunSpeed : CrouchWalkSpeed;
+	}
+}
+
+void ABaseCharacter::SwapShoulder()
+{
+	bInvertShoulder = !bInvertShoulder;
+	if (CameraBoom)
+	{
+		if (bInvertShoulder)
+		{
+			DesiredSpringArmYOffset = LeftShoulderOffset;
+		}
+		else
+		{
+			DesiredSpringArmYOffset = RightShoulderOffset;
+		}
 	}
 }
 

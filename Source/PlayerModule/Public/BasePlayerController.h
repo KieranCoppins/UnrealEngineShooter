@@ -59,6 +59,7 @@ private:
 	void EquipPrimary(const FInputActionValue& Value);
 	void EquipSecondary(const FInputActionValue& Value);
 	void Interact(const FInputActionValue& Value);
+	void SwapShoulder(const FInputActionValue& Value);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Input
@@ -98,6 +99,9 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* InteractAction;
+
+	UPROPERTY(EditAnywhere, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* SwapShoulderAction;
 
 	class ABaseCharacter* PossessedCharacter;
 

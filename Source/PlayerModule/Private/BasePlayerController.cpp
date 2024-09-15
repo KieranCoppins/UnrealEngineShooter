@@ -154,6 +154,9 @@ void ABasePlayerController::SetupInputComponent()
 
 		// Interacting
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &ABasePlayerController::Interact);
+
+		// Swapping Shoulder
+		EnhancedInputComponent->BindAction(SwapShoulderAction, ETriggerEvent::Triggered, this, &ABasePlayerController::SwapShoulder);
 	}
 }
 
@@ -185,7 +188,7 @@ void ABasePlayerController::Aim(const FInputActionValue& Value)
 {
 	if (PossessedCharacter)
 	{
-		PossessedCharacter->Aim(Value.Get<float>() > 0.5f);
+		PossessedCharacter->Aim(Value.Get<bool>());
 	}
 }
 
@@ -296,5 +299,13 @@ void ABasePlayerController::Interact(const FInputActionValue& Value)
 
 		Interactable->Interact(PossessedCharacter);
 		RemoveInteractable(Interactable);
+	}
+}
+
+void ABasePlayerController::SwapShoulder(const FInputActionValue& Value)
+{
+	if (PossessedCharacter)
+	{
+		PossessedCharacter->SwapShoulder();
 	}
 }
