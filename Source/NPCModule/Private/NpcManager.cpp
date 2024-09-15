@@ -86,6 +86,29 @@ FVector ANpcManager::GetCombatVector() const
 	return GetActorForwardVector();
 }
 
+TArray<AAIController*> ANpcManager::GetNpcControllers() const
+{
+	TArray<AAIController*> Controllers;
+	for (auto& Controller : NpcControllers)
+	{
+		Controllers.Add(Controller.Key);
+	}
+	return Controllers;
+}
+
+TArray<AActor*> ANpcManager::GetNpcs() const
+{
+	TArray<AActor*> Npcs;
+	for (auto& Controller : NpcControllers)
+	{
+		if (Controller.Key)
+		{
+			Npcs.Add(Controller.Key->GetPawn());
+		}
+	}
+	return Npcs;
+}
+
 bool ANpcManager::UseBlackboard(UBlackboardData* BlackboardAsset, UBlackboardComponent*& BlackboardComponent)
 {
 	if (BlackboardAsset == nullptr)

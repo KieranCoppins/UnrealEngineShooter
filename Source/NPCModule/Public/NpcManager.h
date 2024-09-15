@@ -42,6 +42,9 @@ public:
 
 	FVector GetCombatVector() const;
 
+	TArray<AAIController*> GetNpcControllers() const;
+	TArray<AActor*>		   GetNpcs() const;
+
 	static ANpcManager* GetInstance() { return Instance; }
 
 protected:
