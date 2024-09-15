@@ -206,6 +206,12 @@ const bool ABaseCharacter::IsSprinting() const
 	return GetCharacterMovement()->MaxWalkSpeed == GetRunSpeed();
 }
 
+const bool ABaseCharacter::IsCrouching() const
+{
+	check(GetCharacterMovement());
+	return GetCharacterMovement()->IsCrouching();
+}
+
 void ABaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();

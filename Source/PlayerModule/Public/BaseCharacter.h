@@ -104,6 +104,7 @@ public:
 	const bool IsAiming() const { return bIsAiming; }
 	const bool IsSprinting() const;
 	const bool IsShoulderSwapped() const { return bInvertShoulder; }
+	const bool IsCrouching() const;
 
 	const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	const class UCameraComponent*	 GetFollowCamera() const { return FollowCamera; }

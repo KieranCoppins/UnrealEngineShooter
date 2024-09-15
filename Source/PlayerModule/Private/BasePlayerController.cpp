@@ -157,6 +157,9 @@ void ABasePlayerController::SetupInputComponent()
 
 		// Swapping Shoulder
 		EnhancedInputComponent->BindAction(SwapShoulderAction, ETriggerEvent::Triggered, this, &ABasePlayerController::SwapShoulder);
+
+		// Crouching
+		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Triggered, this, &ABasePlayerController::Crouch);
 	}
 }
 
@@ -307,5 +310,20 @@ void ABasePlayerController::SwapShoulder(const FInputActionValue& Value)
 	if (PossessedCharacter)
 	{
 		PossessedCharacter->SwapShoulder();
+	}
+}
+
+void ABasePlayerController::Crouch(const FInputActionValue& Value)
+{
+	if (PossessedCharacter)
+	{
+		if (PossessedCharacter->IsCrouching())
+		{
+			PossessedCharacter->UnCrouch();
+		}
+		else
+		{
+			PossessedCharacter->Crouch();
+		}
 	}
 }
