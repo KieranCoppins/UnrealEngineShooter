@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "WeaponData.h"
-#include "InteractableInterface.h"
+#include "InteractableActor.h"
 
 #include "WeaponBase.generated.h"
 
@@ -10,11 +10,43 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponFireSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponReloadSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponAttached);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponDetached);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnAmmoChanged);
 
 UCLASS()
-class WEAPONSMODULE_API AWeaponBase : public AActor, public IInteractableInterface
+class WEAPONSMODULE_API AWeaponBase : public AInteractableActor
 {
 	GENERATED_BODY()
+
+	struct FAmmoData
+	{
+	public:
+		FAmmoData() = delete;
+		FAmmoData(AWeaponBase* const Owner)
+			: _Value(0), Owner(Owner)
+		{
+			check(Owner);
+		};
+
+		void Value(const uint8 NewValue)
+		{
+			check(Owner);
+			_Value = NewValue;
+			Owner->OnAmmoChanged.Broadcast();
+		};
+		uint8 Value() const { return _Value; };
+
+		FAmmoData& operator=(const uint8 NewValue);
+		FAmmoData& operator+=(const uint8 NewValue);
+		FAmmoData& operator-=(const uint8 NewValue);
+		FAmmoData& operator++();
+		FAmmoData& operator--();
+
+		operator uint8() const { return _Value; };
+
+	private:
+		uint8			   _Value = 0;
+		AWeaponBase* const Owner;
+	};
 
 public:
 	AWeaponBase();
@@ -63,19 +95,17 @@ public:
 	int GetShotsFired() const { return ShotsFired; }
 
 	//////////////////////////////////////////////////////////////////////////
-	// IInteractableInterfaceImpl
+	// InteractableActor Impl
 
-	UFUNCTION(BlueprintCallable)
-	virtual void Interact(AActor* const Interactor) override;
-
-	UFUNCTION(BlueprintCallable)
+	virtual void	Interact(AActor* const Interactor) override;
 	virtual FVector GetInteractableLocation() const override;
+	virtual bool	IsInteractable(AActor* const Interactor) const override;
+	virtual FName	GetName(AActor* const Interactor) const override;
 
-	UFUNCTION(BlueprintCallable)
-	virtual bool IsInteractable() const override;
+	bool HasWeaponEquipped(AWeaponBase*& OutWeapon, class ABaseCharacter* Character) const;
 
-	UFUNCTION(BlueprintCallable)
-	virtual FName GetName() const override;
+	//////////////////////////////////////////////////////////////////////////
+	// Events
 
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnWeaponFireSignature OnWeaponFire;
@@ -89,10 +119,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Weapon")
 	FOnWeaponDetached OnWeaponDetached;
 
-protected:
-	uint8 CurrentAmmo = 0;
-	uint8 CurrentClip = 0;
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnAmmoChanged OnAmmoChanged;
 
+protected:
 	FVector2D RecoilOffset = FVector2D::ZeroVector;
 
 private:
@@ -109,7 +139,12 @@ private:
 	int	  ShotsFired = 0;
 	float FireCooldown = 0.0f;
 
+	FAmmoData CurrentAmmo = FAmmoData(this);
+	FAmmoData CurrentClip = FAmmoData(this);
+
 public:
 	static const FName MuzzleSocket;
 	static const FName LeftHandSocket;
+
+	friend struct FAmmoData;
 };

@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
-#include "InteractableInterface.h"
+#include "InteractableActor.h"
 
 #include "BasePlayerController.generated.h"
 
@@ -12,7 +12,6 @@ class UInputAction;
 struct FInputActionValue;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnKilledActor, AActor* const, ActorKilled);
-
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamagedActor, AActor* const, ActorDamaged);
 
 /**
@@ -30,13 +29,13 @@ public:
 	bool GetWeaponFireTargetLocation(FVector& OutTargetLocation) const;
 
 	UFUNCTION(BlueprintCallable)
-	void AddInteractable(TScriptInterface<IInteractableInterface> Item);
+	void AddInteractable(AInteractableActor* Item);
 
 	UFUNCTION(BlueprintCallable)
-	void RemoveInteractable(TScriptInterface<IInteractableInterface> Item);
+	void RemoveInteractable(AInteractableActor* Item);
 
 	UFUNCTION(BlueprintCallable)
-	TScriptInterface<IInteractableInterface> GetFocusedInteractable() const;
+	AInteractableActor* GetFocusedInteractable() const;
 
 	UPROPERTY(BlueprintAssignable)
 	FOnKilledActor OnKilledActor;
@@ -102,5 +101,5 @@ private:
 
 	class ABaseCharacter* PossessedCharacter;
 
-	TArray<TScriptInterface<IInteractableInterface>> Interactables;
+	TArray<AInteractableActor*> Interactables;
 };

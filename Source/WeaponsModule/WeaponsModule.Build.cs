@@ -17,6 +17,7 @@ public class WeaponsModule : ModuleRules
 
         PrivateDependencyModuleNames.AddRange(new string[] {
             "UtilitiesModule",
+            "PlayerModule",
             });
     }
 }

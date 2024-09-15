@@ -59,22 +59,22 @@ bool ABasePlayerController::GetWeaponFireTargetLocation(FVector& OutTargetLocati
 	return true;
 }
 
-void ABasePlayerController::AddInteractable(TScriptInterface<IInteractableInterface> Item)
+void ABasePlayerController::AddInteractable(AInteractableActor* Item)
 {
 	check(Item);
-	if (Item->IsInteractable())
+	if (Item->IsInteractable(PossessedCharacter))
 	{
 		Interactables.Add(Item);
 	}
 }
 
-void ABasePlayerController::RemoveInteractable(TScriptInterface<IInteractableInterface> Item)
+void ABasePlayerController::RemoveInteractable(AInteractableActor* Item)
 {
 	check(Item);
 	Interactables.Remove(Item);
 }
 
-TScriptInterface<IInteractableInterface> ABasePlayerController::GetFocusedInteractable() const
+AInteractableActor* ABasePlayerController::GetFocusedInteractable() const
 {
 	if (!PossessedCharacter)
 	{
@@ -87,9 +87,9 @@ TScriptInterface<IInteractableInterface> ABasePlayerController::GetFocusedIntera
 	const FVector CameraLocation = FollowCamera->GetComponentLocation();
 	const FVector CameraDirection = FollowCamera->GetForwardVector();
 
-	float									 BestDot = -1.f;
-	TScriptInterface<IInteractableInterface> BestInteractable = nullptr;
-	for (TScriptInterface<IInteractableInterface> Interactable : Interactables)
+	float				BestDot = -1.f;
+	AInteractableActor* BestInteractable = nullptr;
+	for (AInteractableActor* Interactable : Interactables)
 	{
 		// Calculate the direction to the interactable
 		const FVector InteractableLocation = Interactable->GetInteractableLocation();
@@ -278,9 +278,10 @@ void ABasePlayerController::EquipSecondary(const FInputActionValue& Value)
 
 void ABasePlayerController::Interact(const FInputActionValue& Value)
 {
-	if (TScriptInterface<IInteractableInterface> const Interactable = GetFocusedInteractable())
+	if (AInteractableActor* const Interactable = GetFocusedInteractable())
 	{
 		// Special case for weapons - I dont like this but the weapon has no reference to the player
+		/*
 		if (AWeaponBase* const Weapon = Cast<AWeaponBase>(&*Interactable))
 		{
 			PossessedCharacter->PickUpWeapon(Weapon);
@@ -291,5 +292,9 @@ void ABasePlayerController::Interact(const FInputActionValue& Value)
 		{
 			Interactable->Interact(PossessedCharacter);
 		}
+		*/
+
+		Interactable->Interact(PossessedCharacter);
+		RemoveInteractable(Interactable);
 	}
 }
