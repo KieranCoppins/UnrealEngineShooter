@@ -105,6 +105,16 @@ AInteractableActor* ABasePlayerController::GetFocusedInteractable() const
 	return BestInteractable;
 }
 
+bool ABasePlayerController::PickupGrenade()
+{
+	if (Grenades + 1 <= MaxGrenades)
+	{
+		Grenades++;
+		return true;
+	}
+	return false;
+}
+
 void ABasePlayerController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
@@ -321,10 +331,19 @@ void ABasePlayerController::Crouch(const FInputActionValue& Value)
 void ABasePlayerController::AimGrenade(const FInputActionValue& Value)
 {
 	// TODO: show UI
+	if (Grenades <= 0)
+	{
+		return;
+	}
 }
 
 void ABasePlayerController::ThrowGrenade(const FInputActionValue& Value)
 {
+	if (Grenades <= 0)
+	{
+		return;
+	}
+
 	if (PossessedCharacter)
 	{
 		// Get the current direction of the camera
@@ -333,5 +352,7 @@ void ABasePlayerController::ThrowGrenade(const FInputActionValue& Value)
 
 		const FVector GrenadeVelocity = FollowCamera->GetForwardVector() * GrenadeThrowForce;
 		PossessedCharacter->ThrowGrenade(GrenadeVelocity);
+
+		Grenades--;
 	}
 }

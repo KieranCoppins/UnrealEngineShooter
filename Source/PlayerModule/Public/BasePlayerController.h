@@ -37,14 +37,23 @@ public:
 	UFUNCTION(BlueprintCallable)
 	AInteractableActor* GetFocusedInteractable() const;
 
+	UFUNCTION(BlueprintCallable)
+	bool PickupGrenade();
+
+	UFUNCTION(BlueprintCallable)
+	uint8 GetGrenades() const { return Grenades; }
+
 	UPROPERTY(BlueprintAssignable)
 	FOnKilledActor OnKilledActor;
 
 	UPROPERTY(BlueprintAssignable)
 	FOnDamagedActor OnDamagedActor;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = PlayerStats)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Grenade)
 	float GrenadeThrowForce = 1000.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Grenade)
+	uint8 MaxGrenades = 4;
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
@@ -118,4 +127,15 @@ private:
 	class ABaseCharacter* PossessedCharacter;
 
 	TArray<AInteractableActor*> Interactables;
+
+	/**
+	 * We are going to store grenades inside the controller, this is because the AI will
+	 * not have a grenade ammo count and will be able to throw grenades as they wish
+	 * only the player is concerned with how many grenades they have.
+	 *
+	 * Also, since we are only having one type of grenade, we can just use a float to store
+	 * the amount of grenades the player has. Unlike weapons, where we have different types and
+	 * ammo count on an individual gun is important.
+	 */
+	uint8 Grenades = 2;
 };
