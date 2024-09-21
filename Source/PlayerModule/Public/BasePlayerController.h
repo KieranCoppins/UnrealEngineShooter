@@ -13,6 +13,7 @@ struct FInputActionValue;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnKilledActor, AActor* const, ActorKilled);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamagedActor, AActor* const, ActorDamaged);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGrenadeCountChanged);
 
 /**
  *
@@ -48,6 +49,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnDamagedActor OnDamagedActor;
+
+	UPROPERTY(BlueprintAssignable, Category = Grenade)
+	FOnGrenadeCountChanged OnGrenadeCountChanged;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Grenade)
 	float GrenadeThrowForce = 1000.f;

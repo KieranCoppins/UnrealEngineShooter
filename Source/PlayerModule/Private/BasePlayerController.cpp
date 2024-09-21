@@ -110,6 +110,7 @@ bool ABasePlayerController::PickupGrenade()
 	if (Grenades + 1 <= MaxGrenades)
 	{
 		Grenades++;
+		OnGrenadeCountChanged.Broadcast();
 		return true;
 	}
 	return false;
@@ -354,5 +355,6 @@ void ABasePlayerController::ThrowGrenade(const FInputActionValue& Value)
 		PossessedCharacter->ThrowGrenade(GrenadeVelocity);
 
 		Grenades--;
+		OnGrenadeCountChanged.Broadcast();
 	}
 }
