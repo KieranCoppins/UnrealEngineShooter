@@ -43,6 +43,9 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FOnDamagedActor OnDamagedActor;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = PlayerStats)
+	float GrenadeThrowForce = 1000.f;
+
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void SetupInputComponent() override;
@@ -61,6 +64,8 @@ private:
 	void Interact(const FInputActionValue& Value);
 	void SwapShoulder(const FInputActionValue& Value);
 	void Crouch(const FInputActionValue& Value);
+	void AimGrenade(const FInputActionValue& Value);
+	void ThrowGrenade(const FInputActionValue& Value);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Input
@@ -106,6 +111,9 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* CrouchAction;
+
+	UPROPERTY(EditAnywhere, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* GrenadeAction;
 
 	class ABaseCharacter* PossessedCharacter;
 

@@ -12,6 +12,7 @@
 #include "CombatMode.h"
 
 #include "WeaponBase.h"
+#include "Grenade.h"
 #include "ActorDamageComponent.h"
 
 #include "BaseCharacter.generated.h"
@@ -66,6 +67,9 @@ class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAg
 	UPROPERTY(EditAnywhere, Category = "Spawn Data", meta = (AllowPrivateAccess = "true"))
 	FDataTableRowHandle SpawnSecondaryWeapon;
 
+	UPROPERTY(EditAnywhere, Category = "Spawn Data", meta = (AllowPrivateAccess = "true"))
+	TSubclassOf<AGrenade> GrenadeBP;
+
 public:
 	ABaseCharacter();
 
@@ -118,6 +122,8 @@ public:
 
 	virtual void GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRotation) const override;
 
+	FVector GetGrenadeThrowFromLocation() const;
+
 	//////////////////////////////////////////////////////////////////////////
 	// Interactions
 
@@ -136,6 +142,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Interactions")
 	void EquipSecondary();
+
+	UFUNCTION(BlueprintCallable, Category = "Interactions")
+	void ThrowGrenade(const FVector& Velocity);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Events

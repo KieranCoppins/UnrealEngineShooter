@@ -17,6 +17,7 @@ void UActorDamageComponent::BeginPlay()
 	{
 		Owner->OnTakeAnyDamage.AddDynamic(this, &UActorDamageComponent::TakeAnyDamage);
 		Owner->OnTakePointDamage.AddDynamic(this, &UActorDamageComponent::TakePointDamage);
+		Owner->OnTakeRadialDamage.AddDynamic(this, &UActorDamageComponent::TakeRadialDamage);
 	}
 }
 
@@ -49,6 +50,12 @@ void UActorDamageComponent::TakePointDamage(AActor* const DamagedActor, float Da
 {
 	// Check where on our skeleton we were hit and apply damage accordingly
 	UE_LOG(LogTemp, Display, TEXT("Took %f damage to %s"), Damage, *BoneName.ToString());
+}
+
+void UActorDamageComponent::TakeRadialDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, FVector Origin, const FHitResult& HitInfo, AController* InstigatedBy, AActor* DamageCauser)
+{
+	// Check where the damage came from and apply damage accordingly
+	UE_LOG(LogTemp, Display, TEXT("Took %f damage from %s"), Damage, *DamageCauser->GetName());
 }
 
 void UActorDamageComponent::Die(AActor* const DeathSource)

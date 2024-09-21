@@ -160,6 +160,10 @@ void ABasePlayerController::SetupInputComponent()
 
 		// Crouching
 		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Triggered, this, &ABasePlayerController::Crouch);
+
+		// Throwing Grenades
+		EnhancedInputComponent->BindAction(GrenadeAction, ETriggerEvent::Started, this, &ABasePlayerController::AimGrenade);
+		EnhancedInputComponent->BindAction(GrenadeAction, ETriggerEvent::Completed, this, &ABasePlayerController::ThrowGrenade);
 	}
 }
 
@@ -286,20 +290,6 @@ void ABasePlayerController::Interact(const FInputActionValue& Value)
 {
 	if (AInteractableActor* const Interactable = GetFocusedInteractable())
 	{
-		// Special case for weapons - I dont like this but the weapon has no reference to the player
-		/*
-		if (AWeaponBase* const Weapon = Cast<AWeaponBase>(&*Interactable))
-		{
-			PossessedCharacter->PickUpWeapon(Weapon);
-			RemoveInteractable(Interactable);
-			return;
-		}
-		else
-		{
-			Interactable->Interact(PossessedCharacter);
-		}
-		*/
-
 		Interactable->Interact(PossessedCharacter);
 		RemoveInteractable(Interactable);
 	}
@@ -325,5 +315,23 @@ void ABasePlayerController::Crouch(const FInputActionValue& Value)
 		{
 			PossessedCharacter->Crouch();
 		}
+	}
+}
+
+void ABasePlayerController::AimGrenade(const FInputActionValue& Value)
+{
+	// TODO: show UI
+}
+
+void ABasePlayerController::ThrowGrenade(const FInputActionValue& Value)
+{
+	if (PossessedCharacter)
+	{
+		// Get the current direction of the camera
+		const UCameraComponent* FollowCamera = PossessedCharacter->GetFollowCamera();
+		check(FollowCamera);
+
+		const FVector GrenadeVelocity = FollowCamera->GetForwardVector() * GrenadeThrowForce;
+		PossessedCharacter->ThrowGrenade(GrenadeVelocity);
 	}
 }

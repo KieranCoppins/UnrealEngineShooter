@@ -31,6 +31,9 @@ private:
 	UFUNCTION()
 	void TakePointDamage(AActor* const DamagedActor, float Damage, AController* const InstigatedBy, FVector HitLocation, UPrimitiveComponent* const FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* const DamageType, AActor* const DamageCauser);
 
+	UFUNCTION()
+	void TakeRadialDamage(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, FVector Origin, const FHitResult& HitInfo, class AController* InstigatedBy, AActor* DamageCauser);
+
 	void Die(AActor* const DeathSource);
 
 	UPROPERTY(EditDefaultsOnly, Category = "Health")

@@ -117,6 +117,13 @@ void ABaseCharacter::GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRo
 	}
 }
 
+FVector ABaseCharacter::GetGrenadeThrowFromLocation() const
+{
+	FVector Location = GetActorLocation();
+	Location.Z += GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 10.f;
+	return Location;
+}
+
 void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon)
 {
 	if (Weapon == nullptr)
@@ -585,6 +592,24 @@ void ABaseCharacter::EquipSecondary()
 	if (AWeaponBase* const SecondaryWeapon = GetWeaponInSocket(SecondaryWeaponSocket))
 	{
 		EquipWeapon(*SecondaryWeapon);
+	}
+}
+
+void ABaseCharacter::ThrowGrenade(const FVector& Velocity)
+{
+	// Spawn the grenade actor and set its velocity
+	if (GrenadeBP)
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		SpawnParams.Owner = this;
+		SpawnParams.Instigator = this;
+
+		AGrenade* const Grenade = GetWorld()->SpawnActor<AGrenade>(GrenadeBP, GetGrenadeThrowFromLocation(), GetActorRotation(), SpawnParams);
+		if (Grenade)
+		{
+			Grenade->Throw(Velocity);
+		}
 	}
 }
 
