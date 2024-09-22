@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "InteractableActor.h"
+#include "Kismet/GameplayStatics.h"
 
 #include "BasePlayerController.generated.h"
 
@@ -58,6 +59,12 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Grenade)
 	uint8 MaxGrenades = 4;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Grenade)
+	FPredictProjectilePathResult GrenadeAimResult;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Grenade)
+	TSubclassOf<AActor> GrenadeAreaVisualiser;
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
@@ -132,6 +139,8 @@ private:
 
 	TArray<AInteractableActor*> Interactables;
 
+	FVector CalculateGrenadeThrowVelocity() const;
+
 	/**
 	 * We are going to store grenades inside the controller, this is because the AI will
 	 * not have a grenade ammo count and will be able to throw grenades as they wish
@@ -142,4 +151,6 @@ private:
 	 * ammo count on an individual gun is important.
 	 */
 	uint8 Grenades = 2;
+
+	AActor* GrenadeAreaVisualiserInstance;
 };

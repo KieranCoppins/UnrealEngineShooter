@@ -16,6 +16,8 @@ AGrenade::AGrenade()
 
 void AGrenade::BeginPlay()
 {
+	Super::BeginPlay();
+
 	check(Mesh);
 	Mesh->OnComponentHit.AddDynamic(this, &AGrenade::OnGrenadeHit);
 }
@@ -28,7 +30,6 @@ void AGrenade::Throw(const FVector& Velocity)
 
 void AGrenade::Explode()
 {
-	UE_LOG(LogTemp, Display, TEXT("Grenade exploded!"));
 	TArray<AActor*> IgnoreActors;
 	IgnoreActors.Add(this);
 
@@ -44,10 +45,18 @@ void AGrenade::Explode()
 		IgnoreActors,
 		this,
 		GetInstigatorController());
+
+	Destroy();
 }
 
 void AGrenade::OnGrenadeHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit)
 {
+	// Only reduce the velocity if it hits the flat floor. We still want to allow the player to bounce grenades off walls
+	if (FVector::DotProduct(Hit.ImpactNormal, FVector(0, 0, 1)) > 0.8f)
+	{
+		Mesh->SetPhysicsLinearVelocity(Mesh->GetPhysicsLinearVelocity() * VelocityFalloff);
+	}
+
 	if (!ExplosionTimerHandle.IsValid())
 	{
 		GetWorldTimerManager().SetTimer(ExplosionTimerHandle, this, &AGrenade::Explode, ExplosionDelay, false);

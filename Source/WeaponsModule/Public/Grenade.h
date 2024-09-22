@@ -42,6 +42,14 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Damage, meta = (AllowPrivate))
 	float ExplosionDelay = 1.5f;
 
+	/**
+	 * Multiplies the velocity by this value when the grenade hits a horizontal surface (Does not affect vertical surfaces like walls)
+	 *
+	 * Values larger than 1 will result in an increase in velocity per bounce.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Physics)
+	float VelocityFalloff = 0.7f;
+
 private:
 	UFUNCTION()
 	void OnGrenadeHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit);

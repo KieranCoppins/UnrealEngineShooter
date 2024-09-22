@@ -173,7 +173,7 @@ void ABasePlayerController::SetupInputComponent()
 		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Triggered, this, &ABasePlayerController::Crouch);
 
 		// Throwing Grenades
-		EnhancedInputComponent->BindAction(GrenadeAction, ETriggerEvent::Started, this, &ABasePlayerController::AimGrenade);
+		EnhancedInputComponent->BindAction(GrenadeAction, ETriggerEvent::Triggered, this, &ABasePlayerController::AimGrenade);
 		EnhancedInputComponent->BindAction(GrenadeAction, ETriggerEvent::Completed, this, &ABasePlayerController::ThrowGrenade);
 	}
 }
@@ -331,10 +331,51 @@ void ABasePlayerController::Crouch(const FInputActionValue& Value)
 
 void ABasePlayerController::AimGrenade(const FInputActionValue& Value)
 {
-	// TODO: show UI
 	if (Grenades <= 0)
 	{
 		return;
+	}
+
+	if (PossessedCharacter)
+	{
+		FPredictProjectilePathParams Params;
+
+		Params.LaunchVelocity = CalculateGrenadeThrowVelocity();
+		Params.StartLocation = PossessedCharacter->GetGrenadeThrowFromLocation();
+		Params.SimFrequency = 15.f;
+		Params.MaxSimTime = 5.f;
+		Params.bTraceWithCollision = true;
+		Params.bTraceWithChannel = true;
+		Params.TraceChannel = ECC_Visibility;
+		Params.ProjectileRadius = 8.f;
+
+		UGameplayStatics::PredictProjectilePath(GetWorld(), Params, GrenadeAimResult);
+
+		// Spawn area actor at last point
+		if (GrenadeAimResult.HitResult.bBlockingHit)
+		{
+			if (!GrenadeAreaVisualiserInstance)
+			{
+				GrenadeAreaVisualiserInstance = GetWorld()->SpawnActor<AActor>(GrenadeAreaVisualiser, GrenadeAimResult.HitResult.Location, FRotator::ZeroRotator);
+			}
+
+			if (GrenadeAreaVisualiserInstance)
+			{
+				GrenadeAreaVisualiserInstance->SetActorLocation(GrenadeAimResult.HitResult.Location);
+
+				// Set GrenadeAreaVisualiserInstance up vector to be normal of hit result
+				GrenadeAreaVisualiserInstance->SetActorRotation(FRotationMatrix::MakeFromZ(GrenadeAimResult.HitResult.Normal).Rotator());
+			}
+		}
+		else
+		{
+
+			if (GrenadeAreaVisualiserInstance)
+			{
+				GrenadeAreaVisualiserInstance->Destroy();
+				GrenadeAreaVisualiserInstance = nullptr;
+			}
+		}
 	}
 }
 
@@ -347,14 +388,32 @@ void ABasePlayerController::ThrowGrenade(const FInputActionValue& Value)
 
 	if (PossessedCharacter)
 	{
-		// Get the current direction of the camera
-		const UCameraComponent* FollowCamera = PossessedCharacter->GetFollowCamera();
-		check(FollowCamera);
+		// Clear aim data
+		GrenadeAimResult = FPredictProjectilePathResult();
 
-		const FVector GrenadeVelocity = FollowCamera->GetForwardVector() * GrenadeThrowForce;
-		PossessedCharacter->ThrowGrenade(GrenadeVelocity);
+		if (GrenadeAreaVisualiserInstance)
+		{
+			GrenadeAreaVisualiserInstance->Destroy();
+			GrenadeAreaVisualiserInstance = nullptr;
+		}
+
+		PossessedCharacter->ThrowGrenade(CalculateGrenadeThrowVelocity());
 
 		Grenades--;
 		OnGrenadeCountChanged.Broadcast();
 	}
+}
+
+FVector ABasePlayerController::CalculateGrenadeThrowVelocity() const
+{
+	if (PossessedCharacter)
+	{
+		// Get the current direction of the camera
+		const UCameraComponent* FollowCamera = PossessedCharacter->GetFollowCamera();
+		check(FollowCamera);
+
+		return FollowCamera->GetForwardVector() * GrenadeThrowForce;
+	}
+
+	return FVector();
 }
