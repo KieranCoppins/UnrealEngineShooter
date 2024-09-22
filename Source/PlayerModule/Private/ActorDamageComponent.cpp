@@ -26,15 +26,16 @@ void UActorDamageComponent::TakeAnyDamage(AActor* const DamagedActor, float Dama
 	// Apply generic damage to ourselves
 	UE_LOG(LogTemp, Display, TEXT("Took %f generic damage"), Damage);
 
-	Health -= Damage;
 	if (Health <= 0.0f)
 	{
-		OnDeath.Broadcast(DamageCauser);
-		Die(DamageCauser);
-
 		if (ABasePlayerController* const PlayerController = Cast<ABasePlayerController>(InstigatedBy))
 		{
 			PlayerController->OnKilledActor.Broadcast(DamagedActor);
+		}
+
+		if (AActor* const Owner = GetOwner())
+		{
+			Owner->Destroy();
 		}
 	}
 	else
@@ -50,27 +51,54 @@ void UActorDamageComponent::TakePointDamage(AActor* const DamagedActor, float Da
 {
 	// Check where on our skeleton we were hit and apply damage accordingly
 	UE_LOG(LogTemp, Display, TEXT("Took %f damage to %s"), Damage, *BoneName.ToString());
+
+	Health -= Damage;
+	if (Health <= 0.0f)
+	{
+		AActor* const DeathActorInstance = Die(DamageCauser);
+		if (DeathActorInstance)
+		{
+			// Propagate the point damage event to the death actor instance
+			DeathActorInstance->OnTakePointDamage.Broadcast(DamageCauser, Damage, InstigatedBy, HitLocation, FHitComponent, BoneName, ShotFromDirection, DamageType, DamageCauser);
+		}
+	}
 }
 
 void UActorDamageComponent::TakeRadialDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, FVector Origin, const FHitResult& HitInfo, AController* InstigatedBy, AActor* DamageCauser)
 {
 	// Check where the damage came from and apply damage accordingly
 	UE_LOG(LogTemp, Display, TEXT("Took %f damage from %s"), Damage, *DamageCauser->GetName());
+
+	Health -= Damage;
+	if (Health <= 0.0f)
+	{
+		AActor* const DeathActorInstance = Die(DamageCauser);
+		if (DeathActorInstance)
+		{
+			// Propgate the radial damage event to the death actor instance
+			DeathActorInstance->OnTakeRadialDamage.Broadcast(DamageCauser, Damage, DamageType, Origin, HitInfo, InstigatedBy, DamageCauser);
+		}
+	}
 }
 
-void UActorDamageComponent::Die(AActor* const DeathSource)
+AActor* UActorDamageComponent::Die(AActor* const DeathSource)
 {
 	if (!DeathSource)
 	{
-		return;
+		return nullptr;
 	}
+
+	OnDeath.Broadcast(DeathSource);
+
+	AActor* DeathActorInstance = nullptr;
+
 	if (AActor* const Owner = GetOwner())
 	{
 		if (DeathActor)
 		{
-			GetWorld()->SpawnActor<AActor>(DeathActor, Owner->GetActorLocation(), Owner->GetActorRotation());
+			DeathActorInstance = GetWorld()->SpawnActor<AActor>(DeathActor, Owner->GetActorLocation(), Owner->GetActorRotation());
 		}
-
-		Owner->Destroy();
 	}
+
+	return DeathActorInstance;
 }

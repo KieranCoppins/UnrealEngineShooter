@@ -34,7 +34,8 @@ private:
 	UFUNCTION()
 	void TakeRadialDamage(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, FVector Origin, const FHitResult& HitInfo, class AController* InstigatedBy, AActor* DamageCauser);
 
-	void Die(AActor* const DeathSource);
+	/** Returns the death actor instance if one is set */
+	AActor* Die(AActor* const DeathSource);
 
 	UPROPERTY(EditDefaultsOnly, Category = "Health")
 	float Health = 100.0f;
