@@ -9,6 +9,7 @@
 #include "AI/Navigation/NavigationRelevantData.h"
 #include "NavigationSystem.h"
 #include "NavMesh/RecastNavMesh.h"
+#include "Kismet/GameplayStatics.h"
 
 ABaseNpcController::ABaseNpcController()
 {
@@ -145,6 +146,59 @@ void ABaseNpcController::SetCrouchOverride(const ECrouchState CrouchState)
 			ControlledCharacter->UnCrouch();
 			break;
 	}
+}
+
+bool ABaseNpcController::ThrowGrenade(const FVector& TargetLocation)
+{
+	if (ensureAlways(ControlledCharacter))
+	{
+		FVector GrenadeVelocity;
+		if (CalculateGrenadeVelocityToHitLocation(GrenadeVelocity, TargetLocation))
+		{
+
+			ControlledCharacter->ThrowGrenade(GrenadeVelocity);
+			return true;
+		}
+	}
+	return false;
+}
+
+bool ABaseNpcController::CalculateGrenadeVelocityToHitLocation(FVector& OutVelocity, const FVector& TargetLocation) const
+{
+	if (ensureAlways(ControlledCharacter))
+	{
+		const float	  MuzzleVelocity = 1000.f;
+		const FVector Direction = TargetLocation - ControlledCharacter->GetGrenadeThrowFromLocation();
+		const float	  Gravity = GetWorld()->GetGravityZ();
+
+		const float A = Gravity * Gravity;
+		const float B = -4 * (FVector::DotProduct(FVector(0, 0, Gravity), Direction) + MuzzleVelocity * MuzzleVelocity);
+		const float C = Direction.SizeSquared();
+
+		// Check for no real solutions
+		const float Exponent = B * B - 4 * A * C;
+		if (Exponent < 0)
+		{
+			return false;
+		}
+
+		// Calculate the two solutions for this quadratic equation
+		const float Time0 = FMath::Sqrt((-B + FMath::Sqrt(Exponent)) / (2 * A));
+		const float Time1 = FMath::Sqrt((-B - FMath::Sqrt(Exponent)) / (2 * A));
+		const float Time = FMath::Max(Time0, Time1); // Take the longest arc, TODO check if the shortest arc does reach the target without any obstacles
+
+		if (Time < 0)
+		{
+			return false;
+		}
+
+		// Calculate the final direction multiplied by our constant muzzle velocity
+		OutVelocity = ((Direction * 2 - FVector(0, 0, Gravity) * (Time * Time)) / (2 * MuzzleVelocity * Time)) * MuzzleVelocity;
+
+		return true;
+	}
+
+	return false;
 }
 
 AActor* ABaseNpcController::GetTarget() const

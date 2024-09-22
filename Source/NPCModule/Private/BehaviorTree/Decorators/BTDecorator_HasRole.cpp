@@ -17,20 +17,7 @@ bool UBTDecorator_HasRole::CalculateRawConditionValue(UBehaviorTreeComponent& Ow
 
 FString UBTDecorator_HasRole::GetStaticDescription() const
 {
-	FString RoleString = "None";
-	switch (Role)
-	{
-		case ENpcRole::Pusher:
-			RoleString = "Pusher";
-			break;
-		case ENpcRole::Flanker:
-			RoleString = "Flanker";
-			break;
-		case ENpcRole::Shooter:
-			RoleString = "Shooter";
-			break;
-	}
-	return FString::Printf(TEXT("Has %s Role"), *RoleString);
+	return FString::Printf(TEXT("Has %s Role"), *UEnum::GetValueAsString(Role));
 }
 
 void UBTDecorator_HasRole::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)

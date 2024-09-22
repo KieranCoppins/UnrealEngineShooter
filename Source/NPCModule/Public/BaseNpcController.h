@@ -41,9 +41,12 @@ public:
 
 	bool ShootAt(const FVector& Location);
 	bool Reload();
+	bool ThrowGrenade(const FVector& TargetLocation);
 
 	void Aim(bool bAim);
 	void SetCrouchOverride(const ECrouchState CrouchState);
+
+	bool CalculateGrenadeVelocityToHitLocation(FVector& OutVelocity, const FVector& TargetLocation) const;
 
 private:
 	//////////////////////////////////////////////////////////////////////////
