@@ -13,6 +13,7 @@ public class WeaponsModule : ModuleRules
             "CoreUObject",
             "Engine",
             "UMG",
+            "Niagara",
             });
 
         PrivateDependencyModuleNames.AddRange(new string[] {

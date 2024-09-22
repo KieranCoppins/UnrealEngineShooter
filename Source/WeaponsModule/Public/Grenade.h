@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "NiagaraSystem.h"
 #include "Grenade.generated.h"
 
 UCLASS()
@@ -41,6 +42,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Damage, meta = (AllowPrivate))
 	float ExplosionDelay = 1.5f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Visual Effects", meta = (AllowPrivate))
+	UNiagaraSystem* ExplosionEffect;
 
 	/**
 	 * Multiplies the velocity by this value when the grenade hits a horizontal surface (Does not affect vertical surfaces like walls)

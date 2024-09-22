@@ -3,6 +3,7 @@
 #include "Grenade.h"
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
 
 // Sets default values
 AGrenade::AGrenade()
@@ -45,6 +46,11 @@ void AGrenade::Explode()
 		IgnoreActors,
 		this,
 		GetInstigatorController());
+
+	if (ExplosionEffect)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), ExplosionEffect, GetActorLocation());
+	}
 
 	Destroy();
 }
