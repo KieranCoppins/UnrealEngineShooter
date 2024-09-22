@@ -119,8 +119,13 @@ void ABaseCharacter::GetActorEyesViewPoint(FVector& OutLocation, FRotator& OutRo
 
 FVector ABaseCharacter::GetGrenadeThrowFromLocation() const
 {
+	FVector ForwardVector = GetControlRotation().Vector();
+	ForwardVector.Z = 0.f;
+	ForwardVector.Normalize();
+
 	FVector Location = GetActorLocation();
-	Location.Z += GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 10.f;
+	Location += ForwardVector * (GetCapsuleComponent()->GetUnscaledCapsuleRadius() + 15.f);
+	Location.Z += GetCapsuleComponent()->GetScaledCapsuleHalfHeight() / 2.f;
 	return Location;
 }
 
@@ -597,6 +602,25 @@ void ABaseCharacter::EquipSecondary()
 
 void ABaseCharacter::ThrowGrenade(const FVector& Velocity)
 {
+	CachedGrenadeVelocity = Velocity;
+
+	if (UAnimInstance* AnimInstance = GetAnimInstance())
+	{
+		if (AnimInstance->Montage_IsPlaying(GrenadeThrowMontage))
+		{
+			return;
+		}
+
+		AnimInstance->Montage_Play(GrenadeThrowMontage);
+	}
+	else
+	{
+		SpawnGrenade();
+	}
+}
+
+void ABaseCharacter::SpawnGrenade()
+{
 	// Spawn the grenade actor and set its velocity
 	if (GrenadeBP)
 	{
@@ -608,7 +632,7 @@ void ABaseCharacter::ThrowGrenade(const FVector& Velocity)
 		AGrenade* const Grenade = GetWorld()->SpawnActor<AGrenade>(GrenadeBP, GetGrenadeThrowFromLocation(), GetActorRotation(), SpawnParams);
 		if (Grenade)
 		{
-			Grenade->Throw(Velocity);
+			Grenade->Throw(CachedGrenadeVelocity);
 		}
 	}
 }

@@ -412,7 +412,9 @@ FVector ABasePlayerController::CalculateGrenadeThrowVelocity() const
 		const UCameraComponent* FollowCamera = PossessedCharacter->GetFollowCamera();
 		check(FollowCamera);
 
-		return FollowCamera->GetForwardVector() * GrenadeThrowForce;
+		// Provide a 25 degree upwards pitch to the throw, prevents the player having to always look up
+		// Also gives a nicer looking arc to the throw
+		return FollowCamera->GetForwardVector().RotateAngleAxis(-25.f, FollowCamera->GetRightVector()) * GrenadeThrowForce;
 	}
 
 	return FVector();

@@ -55,6 +55,9 @@ class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAg
 	UPROPERTY(EditDefaultsOnly, Category = "Animation")
 	TSubclassOf<UAnimInstance> UnarmedAnimBlueprint;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Animation")
+	UAnimMontage* GrenadeThrowMontage;
+
 	//////////////////////////////////////////////////////////////////////////
 	// Spawn Data
 
@@ -145,6 +148,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Interactions")
 	void ThrowGrenade(const FVector& Velocity);
+
+	UFUNCTION(BlueprintCallable, Category = "Interactions")
+	void SpawnGrenade();
 
 	//////////////////////////////////////////////////////////////////////////
 	// Events
@@ -238,6 +244,8 @@ private:
 	AWeaponBase* LastEquippedWeapon = nullptr;
 
 	bool bInvertShoulder = false;
+
+	FVector CachedGrenadeVelocity;
 
 public:
 	static const FName PrimaryWeaponSocket;
