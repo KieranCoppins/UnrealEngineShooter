@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "EnvQueryGenerator_NavZone.h"
-#include "AIController.h"
+#include "BaseNpcController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "NavZone.h"
 #include "NpcManager.h"
@@ -17,7 +17,7 @@ void UEnvQueryGenerator_NavZone::GenerateItems(FEnvQueryInstance& QueryInstance)
 
 	if (AActor* const OwningActor = Cast<AActor>(QueryInstance.Owner))
 	{
-		if (AAIController* const OwningController = Cast<AAIController>(OwningActor->GetInstigatorController()))
+		if (ABaseNpcController* const OwningController = Cast<ABaseNpcController>(OwningActor->GetInstigatorController()))
 		{
 			if (ANpcManager* NpcManager = ANpcManager::GetInstance())
 			{

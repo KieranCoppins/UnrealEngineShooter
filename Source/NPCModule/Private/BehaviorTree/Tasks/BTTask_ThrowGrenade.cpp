@@ -18,34 +18,39 @@ EBTNodeResult::Type UBTTask_ThrowGrenade::ExecuteTask(UBehaviorTreeComponent& Ow
 {
 	ABaseNpcController* const	NpcController = Cast<ABaseNpcController>(OwnerComp.GetAIOwner());
 	UBlackboardComponent* const BlackboardComponent = OwnerComp.GetBlackboardComponent();
+	check(NpcController);
+	check(BlackboardComponent);
+	check(NpcController->GetPawn());
 
-	if (ensureAlways(NpcController) && ensureAlways(BlackboardComponent))
+	FVector Location;
+	if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Vector::StaticClass())
 	{
-		FVector Location;
-		if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Vector::StaticClass())
+		Location = BlackboardComponent->GetValueAsVector(BlackboardKey.SelectedKeyName);
+	}
+	else if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass())
+	{
+		if (AActor* const LocationActor = Cast<AActor>(BlackboardComponent->GetValueAsObject(BlackboardKey.SelectedKeyName)))
 		{
-			Location = BlackboardComponent->GetValueAsVector(BlackboardKey.SelectedKeyName);
-		}
-		else if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass())
-		{
-			if (AActor* const LocationActor = Cast<AActor>(BlackboardComponent->GetValueAsObject(BlackboardKey.SelectedKeyName)))
-			{
-				Location = LocationActor->GetActorLocation();
-			}
-			else
-			{
-				return EBTNodeResult::Failed;
-			}
+			Location = LocationActor->GetActorLocation();
 		}
 		else
 		{
 			return EBTNodeResult::Failed;
 		}
-
-		if (NpcController->ThrowGrenade(Location))
-		{
-			return EBTNodeResult::Succeeded;
-		}
 	}
+	else
+	{
+		return EBTNodeResult::Failed;
+	}
+
+	// Throw the grenade a touch further than the target location to account for any cover the target might be behind
+	const FVector Direction = (Location - NpcController->GetPawn()->GetActorLocation()).GetSafeNormal();
+	Location += Direction * 120.0f;
+
+	if (NpcController->ThrowGrenade(Location))
+	{
+		return EBTNodeResult::Succeeded;
+	}
+
 	return EBTNodeResult::Failed;
 }

@@ -12,10 +12,10 @@ UBTTask_ReleaseRole::UBTTask_ReleaseRole()
 EBTNodeResult::Type UBTTask_ReleaseRole::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
 	check(OwnerComp.GetOwner());
-	check(Cast<AAIController>(OwnerComp.GetOwner()));
+	check(Cast<ABaseNpcController>(OwnerComp.GetOwner()));
 	check(ANpcManager::GetInstance());
 
-	ANpcManager::GetInstance()->ReleaseRole(*Cast<AAIController>(OwnerComp.GetOwner()), Role);
+	ANpcManager::GetInstance()->ReleaseRole(*Cast<ABaseNpcController>(OwnerComp.GetOwner()), Role);
 
 	return EBTNodeResult::Succeeded;
 }

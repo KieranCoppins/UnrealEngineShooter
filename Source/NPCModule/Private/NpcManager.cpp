@@ -2,7 +2,6 @@
 
 #include "NpcManager.h"
 #include "NavZone.h"
-#include "AIController.h"
 #include "EnvironmentQuery/EnvQuery.h"
 #include "EnvironmentQuery/EnvQueryManager.h"
 #include "UEShooter54GameState.h"
@@ -20,6 +19,10 @@ ANpcManager::ANpcManager()
 	SetRootComponent(ArrowComponent);
 
 	BrainComponent = CreateDefaultSubobject<UBehaviorTreeComponent>(TEXT("BehaviourTreeComponent"));
+
+	TimeSinceLastGrenadierKey.AddFloatFilter(this, GET_MEMBER_NAME_CHECKED(ANpcManager, TimeSinceLastGrenadierKey));
+	PlayerGeneralLocation.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(ANpcManager, PlayerGeneralLocation));
+	TimePlayerStationary.AddFloatFilter(this, GET_MEMBER_NAME_CHECKED(ANpcManager, TimePlayerStationary));
 }
 
 ANpcManager::~ANpcManager()
@@ -47,12 +50,12 @@ void ANpcManager::RegisterNavZone(ANavZone* const NavZone)
 	}
 }
 
-void ANpcManager::RegisterController(AAIController* const Controller)
+void ANpcManager::RegisterController(ABaseNpcController* const Controller)
 {
 	if (Controller)
 	{
 		UE_LOG(LogTemp, Display, TEXT("Registering Controller %s"), *Controller->GetName());
-		NpcControllers.Add(TTuple<AAIController*, NpcControllerData>(Controller, NpcControllerData()));
+		NpcControllers.Add(TTuple<ABaseNpcController*, NpcControllerData>(Controller, NpcControllerData()));
 		Controller->OnDestroyed.AddDynamic(this, &ANpcManager::OnControllerDestroyed);
 	}
 }
@@ -71,6 +74,7 @@ void ANpcManager::Tick(float DeltaTime)
 {
 	// Not happy checking this on tick, perhaps we can think of a good event to handle when to look for a flanker
 	Super::Tick(DeltaTime);
+	check(Blackboard);
 
 	if (AUEShooter54GameState* const GameState = Cast<AUEShooter54GameState>(UGameplayStatics::GetGameState(GetWorld())))
 	{
@@ -79,6 +83,31 @@ void ANpcManager::Tick(float DeltaTime)
 			CombatTimer += DeltaTime;
 		}
 	}
+
+	Blackboard->SetValueAsFloat(TimeSinceLastGrenadierKey.SelectedKeyName, Blackboard->GetValueAsFloat(TimeSinceLastGrenadierKey.SelectedKeyName) + DeltaTime);
+
+	if (CombatTimer > 0)
+	{
+		// Track players location - as a single player game we can assume the first player controller is the player
+		if (APlayerController* const PlayerController = GetWorld()->GetFirstPlayerController())
+		{
+			if (APawn* PlayerCharacter = PlayerController->GetPawn())
+			{
+				const FVector PlayerLocation = PlayerCharacter->GetActorLocation();
+
+				if (FVector::Dist(PlayerLocation, Blackboard->GetValueAsVector(PlayerGeneralLocation.SelectedKeyName)) > StationaryPlayerRange)
+				{
+					Blackboard->SetValueAsVector(PlayerGeneralLocation.SelectedKeyName, PlayerLocation);
+					Blackboard->SetValueAsFloat(TimePlayerStationary.SelectedKeyName, 0);
+				}
+				else
+				{
+					Blackboard->SetValueAsFloat(TimePlayerStationary.SelectedKeyName, Blackboard->GetValueAsFloat(TimePlayerStationary.SelectedKeyName) + DeltaTime);
+				}
+			}
+		}
+	}
+	Blackboard->SetValueAsFloat(TimePlayerStationary.SelectedKeyName, Blackboard->GetValueAsFloat(TimePlayerStationary.SelectedKeyName) + DeltaTime);
 }
 
 FVector ANpcManager::GetCombatVector() const
@@ -86,9 +115,9 @@ FVector ANpcManager::GetCombatVector() const
 	return GetActorForwardVector();
 }
 
-TArray<AAIController*> ANpcManager::GetNpcControllers() const
+TArray<ABaseNpcController*> ANpcManager::GetNpcControllers() const
 {
-	TArray<AAIController*> Controllers;
+	TArray<ABaseNpcController*> Controllers;
 	for (auto& Controller : NpcControllers)
 	{
 		Controllers.Add(Controller.Key);
@@ -173,7 +202,7 @@ UBlackboardData* ANpcManager::GetBlackboardAsset() const
 	return nullptr;
 }
 
-bool ANpcManager::RequestZone(ANavZone& Zone, AAIController& Controller)
+bool ANpcManager::RequestZone(ANavZone& Zone, ABaseNpcController& Controller)
 {
 	RequestingControllers.Add(&Controller);
 	const int	NpcsInZone = GetNpcsInZone(Zone).Num();
@@ -230,15 +259,15 @@ bool ANpcManager::RequestZone(ANavZone& Zone, AAIController& Controller)
 
 bool ANpcManager::ShuffleNpc(ANavZone& Zone, const bool bPushUp)
 {
-	const int32			   ZoneIndex = NavZones.Find(&Zone);
-	TArray<AAIController*> NpcsInZone = GetNpcsInZone(Zone);
+	const int32					ZoneIndex = NavZones.Find(&Zone);
+	TArray<ABaseNpcController*> NpcsInZone = GetNpcsInZone(Zone);
 	if (NpcsInZone.Num() == 0)
 	{
 		return false;
 	}
 
-	TArray<AAIController*> AvailableNpcs;
-	for (AAIController* Npc : NpcsInZone)
+	TArray<ABaseNpcController*> AvailableNpcs;
+	for (ABaseNpcController* Npc : NpcsInZone)
 	{
 		if (!RequestingControllers.Contains(Npc))
 		{
@@ -251,9 +280,9 @@ bool ANpcManager::ShuffleNpc(ANavZone& Zone, const bool bPushUp)
 		return false;
 	}
 
-	AAIController* NpcToMove = AvailableNpcs[FMath::RandRange(0, AvailableNpcs.Num() - 1)];
-	const int32	   NextDirection = bPushUp ? 1 : -1;
-	const int32	   NextZoneIndex = ZoneIndex + NextDirection;
+	ABaseNpcController* NpcToMove = AvailableNpcs[FMath::RandRange(0, AvailableNpcs.Num() - 1)];
+	const int32			NextDirection = bPushUp ? 1 : -1;
+	const int32			NextZoneIndex = ZoneIndex + NextDirection;
 	if (NextZoneIndex < 0 || NextZoneIndex >= NavZones.Num())
 	{
 		return false;
@@ -262,15 +291,15 @@ bool ANpcManager::ShuffleNpc(ANavZone& Zone, const bool bPushUp)
 	return RequestZone(*NavZones[NextZoneIndex], *NpcToMove);
 }
 
-void ANpcManager::AssignNpcToZone(AAIController& Controller, ANavZone& Zone)
+void ANpcManager::AssignNpcToZone(ABaseNpcController& Controller, ANavZone& Zone)
 {
 	NpcControllers[&Controller].Zone = &Zone;
 	RequestingControllers.Remove(&Controller);
 }
 
-TArray<AAIController*> ANpcManager::GetNpcsInZone(ANavZone& Zone) const
+TArray<ABaseNpcController*> ANpcManager::GetNpcsInZone(ANavZone& Zone) const
 {
-	TArray<AAIController*> NpcsInZone;
+	TArray<ABaseNpcController*> NpcsInZone;
 
 	for (auto& Npc : NpcControllers)
 	{
@@ -286,7 +315,7 @@ TArray<AAIController*> ANpcManager::GetNpcsInZone(ANavZone& Zone) const
 	return NpcsInZone;
 }
 
-ANavZone* ANpcManager::GetZoneForNpc(AAIController& Controller) const
+ANavZone* ANpcManager::GetZoneForNpc(ABaseNpcController& Controller) const
 {
 	ANavZone* ClosestZone = nullptr;
 
@@ -312,7 +341,7 @@ ANavZone* ANpcManager::GetZoneForNpc(AAIController& Controller) const
 	return ClosestZone;
 }
 
-ANavZone* ANpcManager::GetNpcAssignedZone(AAIController& Controller) const
+ANavZone* ANpcManager::GetNpcAssignedZone(ABaseNpcController& Controller) const
 {
 	if (NpcControllers.Contains(&Controller))
 	{
@@ -381,7 +410,7 @@ bool ANpcManager::RunBehaviourTree(UBehaviorTree* BTAsset)
 
 void ANpcManager::OnControllerDestroyed(AActor* DestroyedActor)
 {
-	if (AAIController* const Controller = Cast<AAIController>(DestroyedActor))
+	if (ABaseNpcController* const Controller = Cast<ABaseNpcController>(DestroyedActor))
 	{
 		if (NpcControllers.Contains(Controller))
 		{
@@ -422,7 +451,7 @@ void ANpcManager::RecalculateZoneAssignments(ANavZone& NavZone)
 	}
 }
 
-bool ANpcManager::NpcHasRole(AAIController& Controller, const ENpcRole NpcRole) const
+bool ANpcManager::NpcHasRole(ABaseNpcController& Controller, const ENpcRole NpcRole) const
 {
 	if (NpcControllers.Contains(&Controller))
 	{
@@ -432,7 +461,7 @@ bool ANpcManager::NpcHasRole(AAIController& Controller, const ENpcRole NpcRole) 
 	return false;
 }
 
-void ANpcManager::RequestRole(AAIController& Controller, const ENpcRole NpcRole, bool bForceSuccess)
+void ANpcManager::RequestRole(ABaseNpcController& Controller, const ENpcRole NpcRole, bool bForceSuccess)
 {
 	if (!bForceSuccess && GetNpcRoleCount(NpcRole) >= RoleLimits[NpcRole])
 	{
@@ -442,7 +471,7 @@ void ANpcManager::RequestRole(AAIController& Controller, const ENpcRole NpcRole,
 	ForceRole(Controller, NpcRole);
 }
 
-void ANpcManager::ReleaseRole(AAIController& Controller, const ENpcRole NpcRole)
+void ANpcManager::ReleaseRole(ABaseNpcController& Controller, const ENpcRole NpcRole)
 {
 	if (NpcControllers.Contains(&Controller))
 	{
@@ -477,9 +506,9 @@ int32 ANpcManager::GetNpcCount() const
 
 void ANpcManager::FindBestFlanker()
 {
-	TSharedRef<float>		   BestScore = MakeShared<float>(0);
-	TSharedRef<int32>		   QueriesCompleted = MakeShared<int32>(0);
-	TSharedRef<AAIController*> BestController = MakeShared<AAIController*>(nullptr);
+	TSharedRef<float>				BestScore = MakeShared<float>(0);
+	TSharedRef<int32>				QueriesCompleted = MakeShared<int32>(0);
+	TSharedRef<ABaseNpcController*> BestController = MakeShared<ABaseNpcController*>(nullptr);
 	if (!bFindingFlanker && FlankingQuery)
 	{
 		bFindingFlanker = true;
@@ -487,9 +516,9 @@ void ANpcManager::FindBestFlanker()
 		{
 			if (Controller.Key->GetPawn())
 			{
-				TSharedRef<AAIController*> ControllerRef = MakeShared<AAIController*>(Controller.Key);
-				FEnvQueryRequest		   FlankingRequest(FlankingQuery, Controller.Key->GetPawn());
-				FQueryFinishedSignature	   QueryFinishedDelegate;
+				TSharedRef<ABaseNpcController*> ControllerRef = MakeShared<ABaseNpcController*>(Controller.Key);
+				FEnvQueryRequest				FlankingRequest(FlankingQuery, Controller.Key->GetPawn());
+				FQueryFinishedSignature			QueryFinishedDelegate;
 				QueryFinishedDelegate.BindLambda([this, BestScore, QueriesCompleted, BestController, ControllerRef](TSharedPtr<FEnvQueryResult> QueryResult) mutable {
 					++(*QueriesCompleted);
 
@@ -537,8 +566,8 @@ void ANpcManager::FindBestPusher()
 		return;
 	}
 
-	AAIController* BestController = nullptr;
-	float		   BestDistance = 999999.f;
+	ABaseNpcController* BestController = nullptr;
+	float				BestDistance = 999999.f;
 
 	for (auto& Controller : NpcControllers)
 	{
@@ -562,7 +591,31 @@ void ANpcManager::FindBestPusher()
 	}
 }
 
-void ANpcManager::ForceRole(AAIController& Controller, const ENpcRole NpcRole)
+void ANpcManager::FindBestGrenadier(const FVector& TargetLocation)
+{
+	float				BestTime = -1.f;
+	ABaseNpcController* BestController = nullptr;
+	for (auto& Npc : NpcControllers)
+	{
+		if (Npc.Key)
+		{
+			const float ThrowTime = Npc.Key->CalculateGrenadeThrowTime(TargetLocation);
+			if ((BestTime < 0 || ThrowTime < BestTime) && ThrowTime > 0)
+			{
+				BestTime = ThrowTime;
+				BestController = Npc.Key;
+			}
+		}
+	}
+
+	if (BestController)
+	{
+		ForceRole(*BestController, ENpcRole::Grenadier);
+		Blackboard->SetValueAsFloat(TimeSinceLastGrenadierKey.SelectedKeyName, 0);
+	}
+}
+
+void ANpcManager::ForceRole(ABaseNpcController& Controller, const ENpcRole NpcRole)
 {
 	if (GetNpcRoleCount(NpcRole) >= RoleLimits[NpcRole])
 	{

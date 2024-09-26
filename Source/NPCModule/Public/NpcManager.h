@@ -9,10 +9,10 @@
 #include "NpcRole.h"
 #include "Components/ArrowComponent.h"
 #include "BehaviorTree/BlackboardAssetProvider.h"
+#include "BaseNpcController.h"
 
 #include "NpcManager.generated.h"
 
-class AAIController;
 class ANavZone;
 class UBehaviorTree;
 
@@ -35,15 +35,15 @@ public:
 	~ANpcManager();
 
 	void RegisterNavZone(ANavZone* const NavZone);
-	void RegisterController(AAIController* const Controller);
+	void RegisterController(ABaseNpcController* const Controller);
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 
 	FVector GetCombatVector() const;
 
-	TArray<AAIController*> GetNpcControllers() const;
-	TArray<AActor*>		   GetNpcs() const;
+	TArray<ABaseNpcController*> GetNpcControllers() const;
+	TArray<AActor*>				GetNpcs() const;
 
 	static ANpcManager* GetInstance() { return Instance; }
 
@@ -57,7 +57,20 @@ private:
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UArrowComponent> ArrowComponent;
 
-	TMap<AAIController*, NpcControllerData> NpcControllers;
+	UPROPERTY(EditAnywhere, Category = "Blackboard|Player")
+	FBlackboardKeySelector TimePlayerStationary;
+
+	/**
+	 * Stores a general location of the player that gets updated if
+	 * the player moves further than StationaryPlayerRange
+	 */
+	UPROPERTY(EditAnywhere, Category = "Blackboard|Player")
+	FBlackboardKeySelector PlayerGeneralLocation;
+
+	UPROPERTY(EditAnywhere, Category = "Configuration")
+	float StationaryPlayerRange = 300.f;
+
+	TMap<ABaseNpcController*, NpcControllerData> NpcControllers;
 
 	static ANpcManager* Instance;
 
@@ -99,26 +112,26 @@ private:
 	// Zone Management
 
 public:
-	bool				   RequestZone(ANavZone& Zone, AAIController& Controller);
-	bool				   ShuffleNpc(ANavZone& Zone, const bool bPushUp = true);
-	TArray<AAIController*> GetNpcsInZone(ANavZone& Zone) const;
-	void				   AssignNpcToZone(AAIController& Controller, ANavZone& Zone);
-	ANavZone*			   GetZoneForNpc(AAIController& Controller) const;
-	ANavZone*			   GetNpcAssignedZone(AAIController& Controller) const;
+	bool						RequestZone(ANavZone& Zone, ABaseNpcController& Controller);
+	bool						ShuffleNpc(ANavZone& Zone, const bool bPushUp = true);
+	TArray<ABaseNpcController*> GetNpcsInZone(ANavZone& Zone) const;
+	void						AssignNpcToZone(ABaseNpcController& Controller, ANavZone& Zone);
+	ANavZone*					GetZoneForNpc(ABaseNpcController& Controller) const;
+	ANavZone*					GetNpcAssignedZone(ABaseNpcController& Controller) const;
 
 private:
 	void RecalculateZoneAssignments(ANavZone& NavZone);
 
-	TArray<ANavZone*>	   NavZones;
-	TArray<AAIController*> RequestingControllers;
+	TArray<ANavZone*>			NavZones;
+	TArray<ABaseNpcController*> RequestingControllers;
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Role Management
 
 public:
-	bool   NpcHasRole(AAIController& Controller, const ENpcRole NpcRole) const;
-	void   RequestRole(AAIController& Controller, const ENpcRole NpcRole, bool bForceSuccess = false);
-	void   ReleaseRole(AAIController& Controller, const ENpcRole NpcRole);
+	bool   NpcHasRole(ABaseNpcController& Controller, const ENpcRole NpcRole) const;
+	void   RequestRole(ABaseNpcController& Controller, const ENpcRole NpcRole, bool bForceSuccess = false);
+	void   ReleaseRole(ABaseNpcController& Controller, const ENpcRole NpcRole);
 	uint32 GetNpcRoleCount(const ENpcRole NpcRole) const;
 	bool   RoleInLimits(const ENpcRole NpcRole) const;
 	int32  GetNpcCount() const;
@@ -129,12 +142,15 @@ public:
 	/** Finds the best pusher and assigns the role to them. */
 	void FindBestPusher();
 
+	/** Finds the NPC with the shortest grenade throw time to the target location */
+	void FindBestGrenadier(const FVector& TargetLocation);
+
 private:
 	/**
 	 * Directly applies the role to the controller whilst still respecting the limits provided.
 	 * If role is already at limit, it will be replaced.
 	 */
-	void ForceRole(AAIController& Controller, const ENpcRole NpcRole);
+	void ForceRole(ABaseNpcController& Controller, const ENpcRole NpcRole);
 
 	/**
 	 * Every controller runs this query to determine the best flanker.
@@ -160,6 +176,9 @@ private:
 	 */
 	UPROPERTY(EditAnywhere, Category = "Role Management")
 	float TimeInCombatBeforeFlanking = 5;
+
+	UPROPERTY(EditAnywhere, Category = "Blackboard")
+	FBlackboardKeySelector TimeSinceLastGrenadierKey;
 
 	bool bFindingFlanker = false;
 };

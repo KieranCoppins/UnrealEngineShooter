@@ -3,7 +3,7 @@
 #include "BehaviorTree/Tasks/BTTask_RequestZone.h"
 #include "NavZone.h"
 #include "NpcManager.h"
-#include "AIController.h"
+#include "BaseNpcController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 
 UBTTask_RequestZone::UBTTask_RequestZone()
@@ -15,7 +15,7 @@ EBTNodeResult::Type UBTTask_RequestZone::ExecuteTask(UBehaviorTreeComponent& Own
 {
 	if (ANpcManager* const Manager = ANpcManager::GetInstance())
 	{
-		if (AAIController* const OwningController = OwnerComp.GetAIOwner())
+		if (ABaseNpcController* const OwningController = Cast<ABaseNpcController>(OwnerComp.GetAIOwner()))
 		{
 			if (UBlackboardComponent* const BlackboardComponent = OwnerComp.GetBlackboardComponent())
 			{

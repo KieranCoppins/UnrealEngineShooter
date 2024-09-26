@@ -31,8 +31,8 @@ void UBTDecorator_HasRole::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* No
 bool UBTDecorator_HasRole::HasRole(UBehaviorTreeComponent& OwnerComp) const
 {
 	check(OwnerComp.GetOwner());
-	check(Cast<AAIController>(OwnerComp.GetOwner()));
+	check(Cast<ABaseNpcController>(OwnerComp.GetOwner()));
 	check(ANpcManager::GetInstance());
 
-	return ANpcManager::GetInstance()->NpcHasRole(*Cast<AAIController>(OwnerComp.GetOwner()), Role);
+	return ANpcManager::GetInstance()->NpcHasRole(*Cast<ABaseNpcController>(OwnerComp.GetOwner()), Role);
 }

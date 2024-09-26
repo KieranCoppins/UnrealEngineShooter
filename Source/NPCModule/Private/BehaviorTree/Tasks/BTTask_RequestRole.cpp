@@ -2,7 +2,7 @@
 
 #include "BehaviorTree/Tasks/BTTask_RequestRole.h"
 #include "NpcManager.h"
-#include "AIController.h"
+#include "BaseNpcController.h"
 
 UBTTask_RequestRole::UBTTask_RequestRole()
 {
@@ -12,10 +12,10 @@ UBTTask_RequestRole::UBTTask_RequestRole()
 EBTNodeResult::Type UBTTask_RequestRole::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
 	check(OwnerComp.GetOwner());
-	check(Cast<AAIController>(OwnerComp.GetOwner()));
+	check(Cast<ABaseNpcController>(OwnerComp.GetOwner()));
 	check(ANpcManager::GetInstance());
 
-	ANpcManager::GetInstance()->RequestRole(*Cast<AAIController>(OwnerComp.GetOwner()), Role, bForceSuccess);
+	ANpcManager::GetInstance()->RequestRole(*Cast<ABaseNpcController>(OwnerComp.GetOwner()), Role, bForceSuccess);
 
 	return EBTNodeResult::Succeeded;
 }

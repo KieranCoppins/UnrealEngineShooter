@@ -167,25 +167,10 @@ bool ABaseNpcController::CalculateGrenadeVelocityToHitLocation(FVector& OutVeloc
 {
 	if (ensureAlways(ControlledCharacter))
 	{
-		const float	  MuzzleVelocity = 1000.f;
 		const FVector Direction = TargetLocation - ControlledCharacter->GetGrenadeThrowFromLocation();
 		const float	  Gravity = GetWorld()->GetGravityZ();
 
-		const float A = Gravity * Gravity;
-		const float B = -4 * (FVector::DotProduct(FVector(0, 0, Gravity), Direction) + MuzzleVelocity * MuzzleVelocity);
-		const float C = Direction.SizeSquared();
-
-		// Check for no real solutions
-		const float Exponent = B * B - 4 * A * C;
-		if (Exponent < 0)
-		{
-			return false;
-		}
-
-		// Calculate the two solutions for this quadratic equation
-		const float Time0 = FMath::Sqrt((-B + FMath::Sqrt(Exponent)) / (2 * A));
-		const float Time1 = FMath::Sqrt((-B - FMath::Sqrt(Exponent)) / (2 * A));
-		const float Time = FMath::Max(Time0, Time1); // Take the longest arc, TODO check if the shortest arc does reach the target without any obstacles
+		const float Time = CalculateGrenadeThrowTime(TargetLocation);
 
 		if (Time < 0)
 		{
@@ -193,12 +178,78 @@ bool ABaseNpcController::CalculateGrenadeVelocityToHitLocation(FVector& OutVeloc
 		}
 
 		// Calculate the final direction multiplied by our constant muzzle velocity
-		OutVelocity = ((Direction * 2 - FVector(0, 0, Gravity) * (Time * Time)) / (2 * MuzzleVelocity * Time)) * MuzzleVelocity;
+		OutVelocity = ((Direction * 2 - FVector(0, 0, Gravity) * (Time * Time)) / (2 * GrenadeThrowForce * Time)) * GrenadeThrowForce;
 
 		return true;
 	}
 
 	return false;
+}
+
+float ABaseNpcController::CalculateGrenadeThrowTime(const FVector& TargetLocation) const
+{
+	if (ensureAlways(ControlledCharacter))
+	{
+		const FVector Direction = TargetLocation - ControlledCharacter->GetGrenadeThrowFromLocation();
+		const float	  Gravity = GetWorld()->GetGravityZ();
+
+		const float A = Gravity * Gravity;
+		const float B = -4 * (FVector::DotProduct(FVector(0, 0, Gravity), Direction) + GrenadeThrowForce * GrenadeThrowForce);
+		const float C = Direction.SizeSquared();
+
+		// Check for no real solutions
+		const float Exponent = B * B - 4 * A * C;
+		if (Exponent < 0)
+		{
+			return -1.f;
+		}
+
+		// Calculate the two solutions for this quadratic equation
+		const float Time0 = FMath::Sqrt((-B + FMath::Sqrt(Exponent)) / (2 * A));
+		const float Time1 = FMath::Sqrt((-B - FMath::Sqrt(Exponent)) / (2 * A));
+
+		const FVector Velocity0 = ((Direction * 2 - FVector(0, 0, Gravity) * (Time0 * Time0)) / (2 * GrenadeThrowForce * Time0)) * GrenadeThrowForce;
+		const FVector Velocity1 = ((Direction * 2 - FVector(0, 0, Gravity) * (Time1 * Time1)) / (2 * GrenadeThrowForce * Time1)) * GrenadeThrowForce;
+
+		// Setup params
+		const float DistanceError = 200.f;
+
+		FPredictProjectilePathParams Params;
+		FPredictProjectilePathResult Result;
+		Params.StartLocation = ControlledCharacter->GetGrenadeThrowFromLocation();
+		Params.SimFrequency = 15.f;
+		Params.MaxSimTime = 5.f;
+		Params.bTraceWithCollision = true;
+		Params.bTraceWithChannel = true;
+		Params.TraceChannel = ECC_Visibility;
+		Params.ProjectileRadius = 8.f;
+
+		// Check if Velocity0 will hit the target via ray trace
+		if (Time0 > 0)
+		{
+			Params.LaunchVelocity = Velocity0;
+			UGameplayStatics::PredictProjectilePath(GetWorld(), Params, Result);
+
+			if (FVector::Dist(Result.LastTraceDestination.Location, TargetLocation) < DistanceError)
+			{
+				return Time0;
+			}
+		}
+
+		// Check if Velocity1 will hit the target via ray trace
+		if (Time1 > 0)
+		{
+			Result.Reset();
+			Params.LaunchVelocity = Velocity1;
+			UGameplayStatics::PredictProjectilePath(GetWorld(), Params, Result);
+
+			if (FVector::Dist(Result.LastTraceDestination.Location, TargetLocation) < DistanceError)
+			{
+				return Time1;
+			}
+		}
+	}
+	return -1.f;
 }
 
 AActor* ABaseNpcController::GetTarget() const

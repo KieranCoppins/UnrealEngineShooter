@@ -46,7 +46,8 @@ public:
 	void Aim(bool bAim);
 	void SetCrouchOverride(const ECrouchState CrouchState);
 
-	bool CalculateGrenadeVelocityToHitLocation(FVector& OutVelocity, const FVector& TargetLocation) const;
+	bool  CalculateGrenadeVelocityToHitLocation(FVector& OutVelocity, const FVector& TargetLocation) const;
+	float CalculateGrenadeThrowTime(const FVector& TargetLocation) const;
 
 private:
 	//////////////////////////////////////////////////////////////////////////
@@ -90,6 +91,9 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = "NPC")
 	EGameTeam TeamId;
+
+	UPROPERTY(EditAnywhere, Category = "Grenade")
+	float GrenadeThrowForce = 1000.f;
 
 	//////////////////////////////////////////////////////////////////////////
 	// IBlackboardAssetProvider Impl
