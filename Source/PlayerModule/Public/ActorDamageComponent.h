@@ -26,9 +26,14 @@ public:
 	UFUNCTION(BlueprintCallable)
 	float GetHealth() const { return Health; }
 
+	UPROPERTY(EditDefaultsOnly, Category = "Health|Regeneration")
+	bool bCanRegenerateHealth = false;
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
+
+	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
 	UFUNCTION()
@@ -49,5 +54,12 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Death")
 	TSubclassOf<AActor> DeathActor;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Health|Regeneration", meta = (EditCondition = "bCanRegenerateHealth"))
+	float RegenerationRate = 10.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Health|Regeneration", meta = (EditCondition = "bCanRegenerateHealth"))
+	float RegenerationDelay = 3.f;
+
 	float ActualHealth = 100.f;
+	float TimeSinceLastDamaged = 0.f;
 };

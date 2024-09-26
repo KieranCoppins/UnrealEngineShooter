@@ -6,7 +6,7 @@
 // Sets default values for this component's properties
 UActorDamageComponent::UActorDamageComponent()
 {
-	PrimaryComponentTick.bCanEverTick = false;
+	PrimaryComponentTick.bCanEverTick = true;
 }
 
 void UActorDamageComponent::BeginPlay()
@@ -22,10 +22,22 @@ void UActorDamageComponent::BeginPlay()
 	}
 }
 
+void UActorDamageComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	TimeSinceLastDamaged += DeltaTime;
+
+	if (bCanRegenerateHealth && TimeSinceLastDamaged >= RegenerationDelay)
+	{
+		ActualHealth = FMath::Min(ActualHealth + RegenerationRate * DeltaTime, Health);
+	}
+}
+
 void UActorDamageComponent::TakeAnyDamage(AActor* const DamagedActor, float Damage, const UDamageType* const DamageType, AController* const InstigatedBy, AActor* const DamageCauser)
 {
 	// Apply generic damage to ourselves
 	UE_LOG(LogTemp, Display, TEXT("Took %f generic damage"), Damage);
+
+	TimeSinceLastDamaged = 0.f;
 
 	if (ActualHealth <= 0.0f)
 	{
@@ -95,8 +107,10 @@ AActor* UActorDamageComponent::Die(AActor* const DeathSource)
 
 	if (AActor* const Owner = GetOwner())
 	{
+		UE_LOG(LogTemp, Display, TEXT("Has Owner: %s"), *Owner->GetName());
 		if (DeathActor)
 		{
+			UE_LOG(LogTemp, Display, TEXT("Spawning death actor %s"), *DeathActor->GetName());
 			DeathActorInstance = GetWorld()->SpawnActor<AActor>(DeathActor, Owner->GetActorLocation(), Owner->GetActorRotation());
 		}
 	}
