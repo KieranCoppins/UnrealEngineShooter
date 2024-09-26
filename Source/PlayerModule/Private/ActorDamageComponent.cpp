@@ -13,6 +13,7 @@ void UActorDamageComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
+	ActualHealth = Health;
 	if (AActor* const Owner = GetOwner())
 	{
 		Owner->OnTakeAnyDamage.AddDynamic(this, &UActorDamageComponent::TakeAnyDamage);
@@ -26,7 +27,7 @@ void UActorDamageComponent::TakeAnyDamage(AActor* const DamagedActor, float Dama
 	// Apply generic damage to ourselves
 	UE_LOG(LogTemp, Display, TEXT("Took %f generic damage"), Damage);
 
-	if (Health <= 0.0f)
+	if (ActualHealth <= 0.0f)
 	{
 		if (ABasePlayerController* const PlayerController = Cast<ABasePlayerController>(InstigatedBy))
 		{
@@ -52,8 +53,8 @@ void UActorDamageComponent::TakePointDamage(AActor* const DamagedActor, float Da
 	// Check where on our skeleton we were hit and apply damage accordingly
 	UE_LOG(LogTemp, Display, TEXT("Took %f damage to %s"), Damage, *BoneName.ToString());
 
-	Health -= Damage;
-	if (Health <= 0.0f)
+	ActualHealth -= Damage;
+	if (ActualHealth <= 0.0f)
 	{
 		AActor* const DeathActorInstance = Die(DamageCauser);
 		if (DeathActorInstance)
@@ -69,8 +70,8 @@ void UActorDamageComponent::TakeRadialDamage(AActor* DamagedActor, float Damage,
 	// Check where the damage came from and apply damage accordingly
 	UE_LOG(LogTemp, Display, TEXT("Took %f damage from %s"), Damage, *DamageCauser->GetName());
 
-	Health -= Damage;
-	if (Health <= 0.0f)
+	ActualHealth -= Damage;
+	if (ActualHealth <= 0.0f)
 	{
 		AActor* const DeathActorInstance = Die(DamageCauser);
 		if (DeathActorInstance)

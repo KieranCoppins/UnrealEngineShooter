@@ -269,6 +269,11 @@ void ABaseCharacter::BeginPlay()
 		SpawnedSecondaryWeapon->LoadWeaponData(SpawnSecondaryWeapon);
 		PickUpWeapon(SpawnedSecondaryWeapon);
 	}
+
+	if (DamageComponent && FollowCamera)
+	{
+		FollowCamera->PostProcessSettings.bOverride_ColorSaturation = true;
+	}
 }
 
 void ABaseCharacter::Tick(float DeltaTime)
@@ -314,6 +319,12 @@ void ABaseCharacter::Tick(float DeltaTime)
 				GetCharacterMovement()->bUseControllerDesiredRotation = false;
 			}
 		}
+	}
+
+	if (DamageComponent && FollowCamera)
+	{
+		const float HealthPercentage = DamageComponent->GetActualHealth() / DamageComponent->GetHealth();
+		FollowCamera->PostProcessSettings.ColorSaturation = FVector4(HealthPercentage, HealthPercentage, HealthPercentage, 1.f);
 	}
 }
 

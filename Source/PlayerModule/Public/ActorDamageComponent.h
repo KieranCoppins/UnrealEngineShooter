@@ -20,6 +20,12 @@ public:
 
 	FOnDeathSignature OnDeath;
 
+	UFUNCTION(BlueprintCallable)
+	float GetActualHealth() const { return ActualHealth; }
+
+	UFUNCTION(BlueprintCallable)
+	float GetHealth() const { return Health; }
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -42,4 +48,6 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Death")
 	TSubclassOf<AActor> DeathActor;
+
+	float ActualHealth = 100.f;
 };
