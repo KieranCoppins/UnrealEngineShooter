@@ -107,10 +107,8 @@ AActor* UActorDamageComponent::Die(AActor* const DeathSource)
 
 	if (AActor* const Owner = GetOwner())
 	{
-		UE_LOG(LogTemp, Display, TEXT("Has Owner: %s"), *Owner->GetName());
 		if (DeathActor)
 		{
-			UE_LOG(LogTemp, Display, TEXT("Spawning death actor %s"), *DeathActor->GetName());
 			DeathActorInstance = GetWorld()->SpawnActor<AActor>(DeathActor, Owner->GetActorLocation(), Owner->GetActorRotation());
 		}
 	}
