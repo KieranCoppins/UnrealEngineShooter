@@ -409,6 +409,12 @@ void ABaseCharacter::OnDeath(AActor* const DeathSource)
 	{
 		DropWeapon(*SecondaryWeapon);
 	}
+
+	// Drop grenade if throwing grenade
+	if (bThrowingGrenade)
+	{
+		SpawnGrenade(false);
+	}
 }
 
 AWeaponBase* ABaseCharacter::GetWeaponInSocket(const FName& SocketName) const
@@ -612,6 +618,7 @@ void ABaseCharacter::ThrowGrenade(const FVector& Velocity)
 		}
 
 		AnimInstance->Montage_Play(GrenadeThrowMontage);
+		bThrowingGrenade = true;
 	}
 	else
 	{
@@ -619,8 +626,9 @@ void ABaseCharacter::ThrowGrenade(const FVector& Velocity)
 	}
 }
 
-void ABaseCharacter::SpawnGrenade()
+void ABaseCharacter::SpawnGrenade(const bool bThrow)
 {
+	bThrowingGrenade = false;
 	// Spawn the grenade actor and set its velocity
 	if (GrenadeBP)
 	{
@@ -630,7 +638,7 @@ void ABaseCharacter::SpawnGrenade()
 		SpawnParams.Instigator = this;
 
 		AGrenade* const Grenade = GetWorld()->SpawnActor<AGrenade>(GrenadeBP, GetGrenadeThrowFromLocation(), GetActorRotation(), SpawnParams);
-		if (Grenade)
+		if (bThrow && Grenade)
 		{
 			Grenade->Throw(CachedGrenadeVelocity);
 		}

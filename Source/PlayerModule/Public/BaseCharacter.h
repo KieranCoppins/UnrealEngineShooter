@@ -150,7 +150,7 @@ public:
 	void ThrowGrenade(const FVector& Velocity);
 
 	UFUNCTION(BlueprintCallable, Category = "Interactions")
-	void SpawnGrenade();
+	void SpawnGrenade(const bool bThrow = true);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Events
@@ -244,6 +244,7 @@ private:
 	AWeaponBase* LastEquippedWeapon = nullptr;
 
 	bool bInvertShoulder = false;
+	bool bThrowingGrenade = false;
 
 	FVector CachedGrenadeVelocity;
 
