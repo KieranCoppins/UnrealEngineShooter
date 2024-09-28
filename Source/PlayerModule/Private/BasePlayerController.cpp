@@ -119,6 +119,7 @@ bool ABasePlayerController::PickupGrenade()
 void ABasePlayerController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
+	ReceivePossess(InPawn);
 
 	if (ABaseCharacter* const BaseCharacterPawn = Cast<ABaseCharacter>(InPawn))
 	{

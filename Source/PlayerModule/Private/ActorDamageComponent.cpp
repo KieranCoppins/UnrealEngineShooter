@@ -39,6 +39,11 @@ void UActorDamageComponent::TakeAnyDamage(AActor* const DamagedActor, float Dama
 
 	TimeSinceLastDamaged = 0.f;
 
+	if (Damage > 0)
+	{
+		OnDamageTaken.Broadcast(DamageCauser);
+	}
+
 	if (ActualHealth <= 0.0f)
 	{
 		if (ABasePlayerController* const PlayerController = Cast<ABasePlayerController>(InstigatedBy))

@@ -8,6 +8,7 @@
 #include "ActorDamageComponent.generated.h"
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnDeathSignature, AActor* const);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamageTakenSignature, AActor*, DamageCauser);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class PLAYERMODULE_API UActorDamageComponent : public UActorComponent
@@ -19,6 +20,9 @@ public:
 	UActorDamageComponent();
 
 	FOnDeathSignature OnDeath;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnDamageTakenSignature OnDamageTaken;
 
 	UFUNCTION(BlueprintCallable)
 	float GetActualHealth() const { return ActualHealth; }
