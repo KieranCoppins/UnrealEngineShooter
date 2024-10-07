@@ -14,6 +14,7 @@
 #include "WeaponBase.h"
 #include "Grenade.h"
 #include "ActorDamageComponent.h"
+#include "CharacterPhysicalAnimComponent.h"
 
 #include "BaseCharacter.generated.h"
 
@@ -42,6 +43,9 @@ class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAg
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Damage, meta = (AllowPrivateAccess = "true"))
 	class UActorDamageComponent* DamageComponent;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Physical Animation", meta = (AllowPrivateAccess = "true"))
+	UCharacterPhysicalAnimComponent* PhysicalAnimComponent;
 
 	//////////////////////////////////////////////////////////////////////////
 	// State Data
@@ -232,6 +236,12 @@ protected:
 private:
 	UFUNCTION()
 	void UpdateMovementSpeed(ECombatMode NewCombatMode);
+
+	UFUNCTION()
+	void OnHealthChanged();
+
+	UFUNCTION()
+	void OnTookPointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser);
 
 	float GetRunSpeed() const;
 	float GetWalkSpeed() const;

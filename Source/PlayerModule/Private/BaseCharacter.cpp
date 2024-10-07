@@ -51,6 +51,9 @@ ABaseCharacter::ABaseCharacter()
 
 	// Create a damage component
 	DamageComponent = CreateDefaultSubobject<UActorDamageComponent>(TEXT("DamageComponent"));
+
+	// Create a physical animation component
+	PhysicalAnimComponent = CreateDefaultSubobject<UCharacterPhysicalAnimComponent>(TEXT("PhysicalAnimComponent"));
 }
 
 void ABaseCharacter::SetGenericTeamId(const FGenericTeamId& NewTeamID)
@@ -270,10 +273,17 @@ void ABaseCharacter::BeginPlay()
 		PickUpWeapon(SpawnedSecondaryWeapon);
 	}
 
-	if (DamageComponent && FollowCamera)
+	if (DamageComponent)
 	{
-		FollowCamera->PostProcessSettings.bOverride_ColorSaturation = true;
+		if (FollowCamera)
+		{
+			FollowCamera->PostProcessSettings.bOverride_ColorSaturation = true;
+		}
+
+		DamageComponent->OnHealthChanged.AddDynamic(this, &ABaseCharacter::OnHealthChanged);
 	}
+
+	OnTakePointDamage.AddDynamic(this, &ABaseCharacter::OnTookPointDamage);
 }
 
 void ABaseCharacter::Tick(float DeltaTime)
@@ -396,6 +406,18 @@ void ABaseCharacter::UpdateMovementSpeed(ECombatMode NewCombatMode)
 		MovementComponent->MaxWalkSpeed = GetWalkSpeed();
 		MovementComponent->MaxWalkSpeedCrouched = CrouchWalkSpeed;
 	}
+}
+
+void ABaseCharacter::OnHealthChanged()
+{
+	check(PhysicalAnimComponent);
+	PhysicalAnimComponent->SetHealthPercent(DamageComponent->GetActualHealth() / DamageComponent->GetHealth());
+}
+
+void ABaseCharacter::OnTookPointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser)
+{
+	check(PhysicalAnimComponent);
+	PhysicalAnimComponent->Impact(-ShotFromDirection, BoneName);
 }
 
 float ABaseCharacter::GetRunSpeed() const
