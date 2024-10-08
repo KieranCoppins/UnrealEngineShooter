@@ -87,6 +87,9 @@ private:
 	void AimGrenade(const FInputActionValue& Value);
 	void ThrowGrenade(const FInputActionValue& Value);
 
+	UFUNCTION()
+	void OnPossessedPawnTakePointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser);
+
 	//////////////////////////////////////////////////////////////////////////
 	// Input
 
@@ -134,6 +137,9 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* GrenadeAction;
+
+	UPROPERTY(EditAnywhere, Category = Feedback, meta = (AllowPrivateAccess = "true"))
+	UForceFeedbackEffect* ImpactFeedback;
 
 	class ABaseCharacter* PossessedCharacter;
 

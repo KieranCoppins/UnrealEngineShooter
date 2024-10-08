@@ -124,6 +124,7 @@ void ABasePlayerController::OnPossess(APawn* InPawn)
 	if (ABaseCharacter* const BaseCharacterPawn = Cast<ABaseCharacter>(InPawn))
 	{
 		PossessedCharacter = BaseCharacterPawn;
+		PossessedCharacter->OnTakePointDamage.AddDynamic(this, &ABasePlayerController::OnPossessedPawnTakePointDamage);
 	}
 }
 
@@ -240,7 +241,10 @@ void ABasePlayerController::Shoot(const FInputActionValue& Value)
 		FVector HitLocation;
 		if (GetWeaponFireTargetLocation(HitLocation))
 		{
-			PossessedCharacter->Shoot(HitLocation);
+			if (PossessedCharacter->Shoot(HitLocation))
+			{
+				ClientPlayForceFeedback(HeldWeapon->GetWeaponData().ShootFeedback);
+			}
 		}
 	}
 }
@@ -402,6 +406,14 @@ void ABasePlayerController::ThrowGrenade(const FInputActionValue& Value)
 
 		Grenades--;
 		OnGrenadeCountChanged.Broadcast();
+	}
+}
+
+void ABasePlayerController::OnPossessedPawnTakePointDamage(AActor* DamagedActor, float Damage, AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName, FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser)
+{
+	if (Damage > 0)
+	{
+		ClientPlayForceFeedback(ImpactFeedback);
 	}
 }
 

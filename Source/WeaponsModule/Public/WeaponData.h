@@ -104,4 +104,10 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | UI")
 	UTexture2D* BulletIcon;
+
+	////////////////////////////////////////////////////////////////////////////
+	// Input
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon | Input")
+	UForceFeedbackEffect* ShootFeedback;
 };
