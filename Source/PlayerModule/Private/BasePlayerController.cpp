@@ -125,6 +125,20 @@ void ABasePlayerController::OnPossess(APawn* InPawn)
 	{
 		PossessedCharacter = BaseCharacterPawn;
 		PossessedCharacter->OnTakePointDamage.AddDynamic(this, &ABasePlayerController::OnPossessedPawnTakePointDamage);
+
+		// The camera shake will always run, we will adjust the scale based on the player's health
+		LowHealthCameraShakeInstance = PlayerCameraManager->StartCameraShake(LowHealthCameraShake);
+	}
+}
+
+void ABasePlayerController::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	if (PossessedCharacter && PossessedCharacter->GetDamageComponent() && LowHealthCameraShakeInstance)
+	{
+		const float HealthPercentage = PossessedCharacter->GetDamageComponent()->GetActualHealth() / PossessedCharacter->GetDamageComponent()->GetHealth();
+		LowHealthCameraShakeInstance->ShakeScale = 1.f - HealthPercentage;
 	}
 }
 

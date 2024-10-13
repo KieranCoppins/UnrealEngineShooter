@@ -117,8 +117,9 @@ public:
 	const bool IsShoulderSwapped() const { return bInvertShoulder; }
 	const bool IsCrouching() const;
 
-	const class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	const class UCameraComponent*	 GetFollowCamera() const { return FollowCamera; }
+	const class USpringArmComponent*   GetCameraBoom() const { return CameraBoom; }
+	const class UCameraComponent*	   GetFollowCamera() const { return FollowCamera; }
+	const class UActorDamageComponent* GetDamageComponent() const { return DamageComponent; }
 
 	AWeaponBase* GetWeaponInSocket(const FName& SocketName) const;
 	const FName& GetSocketNameForWeapon(const AWeaponBase& Weapon) const;

@@ -68,6 +68,7 @@ public:
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
+	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupInputComponent() override;
 
 private:
@@ -141,6 +142,9 @@ private:
 	UPROPERTY(EditAnywhere, Category = Feedback, meta = (AllowPrivateAccess = "true"))
 	UForceFeedbackEffect* ImpactFeedback;
 
+	UPROPERTY(EditAnywhere, Category = Cinematics, meta = (AllowPrivateAccess = "true"))
+	TSubclassOf<UCameraShakeBase> LowHealthCameraShake;
+
 	class ABaseCharacter* PossessedCharacter;
 
 	TArray<AInteractableActor*> Interactables;
@@ -158,5 +162,6 @@ private:
 	 */
 	uint8 Grenades = 2;
 
-	AActor* GrenadeAreaVisualiserInstance;
+	AActor*			  GrenadeAreaVisualiserInstance;
+	UCameraShakeBase* LowHealthCameraShakeInstance;
 };
