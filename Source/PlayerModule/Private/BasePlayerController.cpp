@@ -367,9 +367,6 @@ void ABasePlayerController::AimGrenade(const FInputActionValue& Value)
 			if (GrenadeAreaVisualiserInstance)
 			{
 				GrenadeAreaVisualiserInstance->SetActorLocation(GrenadeAimResult.HitResult.Location);
-
-				// Set GrenadeAreaVisualiserInstance up vector to be normal of hit result
-				GrenadeAreaVisualiserInstance->SetActorRotation(FRotationMatrix::MakeFromZ(GrenadeAimResult.HitResult.Normal).Rotator());
 			}
 		}
 		else
