@@ -283,6 +283,11 @@ void ABaseCharacter::BeginPlay()
 		DamageComponent->OnHealthChanged.AddDynamic(this, &ABaseCharacter::OnHealthChanged);
 	}
 
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		CachedCrouchedHalfHeight = MoveComp->GetCrouchedHalfHeight();
+	}
+
 	OnTakePointDamage.AddDynamic(this, &ABaseCharacter::OnTookPointDamage);
 }
 
@@ -509,27 +514,43 @@ UAnimInstance* ABaseCharacter::GetAnimInstance() const
 
 void ABaseCharacter::Aim(const bool bAim)
 {
+	UE_LOG(LogTemp, Warning, TEXT("Aim: %d"), bAim);
 	if (bAim != bIsAiming)
 	{
 		bIsAiming = bAim;
 		OnAimStateChanged.Broadcast(bIsAiming);
-	}
 
-	if (bIsAiming)
-	{
-		DesiredSpringArmLength = AimingSpringArmLength;
-		GetCharacterMovement()->MaxWalkSpeed = AimingWalkSpeed;
-
-		AWeaponBase* EquippedWeapon = GetWeaponInSocket(EquippedWeaponSocket);
-		if (!EquippedWeapon && LastEquippedWeapon)
+		if (bIsAiming)
 		{
-			EquipWeapon(*LastEquippedWeapon);
+			DesiredSpringArmLength = AimingSpringArmLength;
+			GetCharacterMovement()->MaxWalkSpeed = AimingWalkSpeed;
+
+			if (IsCrouching())
+			{
+				GetCharacterMovement()->SetCrouchedHalfHeight(CachedCrouchedHalfHeight + PeakHeight);
+
+				// Recrouch to get new capsule size
+				GetCharacterMovement()->Crouch();
+			}
+
+			AWeaponBase* EquippedWeapon = GetWeaponInSocket(EquippedWeaponSocket);
+			if (!EquippedWeapon && LastEquippedWeapon)
+			{
+				EquipWeapon(*LastEquippedWeapon);
+			}
 		}
-	}
-	else
-	{
-		DesiredSpringArmLength = DefaultSpringArmLength;
-		GetCharacterMovement()->MaxWalkSpeed = GetWalkSpeed();
+		else
+		{
+			DesiredSpringArmLength = DefaultSpringArmLength;
+			GetCharacterMovement()->MaxWalkSpeed = GetWalkSpeed();
+			GetCharacterMovement()->SetCrouchedHalfHeight(CachedCrouchedHalfHeight);
+
+			if (IsCrouching())
+			{
+				// Recrouch to get new capsule size
+				GetCharacterMovement()->Crouch();
+			}
+		}
 	}
 }
 

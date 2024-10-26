@@ -210,6 +210,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
 	float CrouchRunSpeed = 160.f;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")
+	float PeakHeight = 40.f;
+
 	//////////////////////////////////////////////////////////////////////////
 	// Camera
 
@@ -258,6 +261,8 @@ private:
 	bool bThrowingGrenade = false;
 
 	FVector CachedGrenadeVelocity;
+
+	float CachedCrouchedHalfHeight = 0.0f;
 
 public:
 	static const FName PrimaryWeaponSocket;
