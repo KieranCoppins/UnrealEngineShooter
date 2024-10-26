@@ -514,7 +514,6 @@ UAnimInstance* ABaseCharacter::GetAnimInstance() const
 
 void ABaseCharacter::Aim(const bool bAim)
 {
-	UE_LOG(LogTemp, Warning, TEXT("Aim: %d"), bAim);
 	if (bAim != bIsAiming)
 	{
 		bIsAiming = bAim;
