@@ -341,11 +341,6 @@ void ABaseCharacter::Tick(float DeltaTime)
 		const float HealthPercentage = DamageComponent->GetActualHealth() / DamageComponent->GetHealth();
 		FollowCamera->PostProcessSettings.ColorSaturation = FVector4(HealthPercentage, HealthPercentage, HealthPercentage, 1.f);
 	}
-
-	if (IsPlayerControlled() && DamageComponent)
-	{
-		DamageComponent->bCanRegenerateHealth = true;
-	}
 }
 
 void ABaseCharacter::EquipWeapon(AWeaponBase& Weapon)
