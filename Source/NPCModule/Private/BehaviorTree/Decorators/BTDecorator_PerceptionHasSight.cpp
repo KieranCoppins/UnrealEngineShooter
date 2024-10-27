@@ -22,7 +22,7 @@ bool UBTDecorator_PerceptionHasSight::CalculateRawConditionValue(UBehaviorTreeCo
 	if (ensureAlways(PerceptionComponent))
 	{
 		const AActor* Target = Cast<AActor>(OwnerComp.GetBlackboardComponent()->GetValueAsObject(BlackboardKey.SelectedKeyName));
-		if (ensureAlways(Target))
+		if (Target)
 		{
 			const FActorPerceptionInfo* Info = PerceptionComponent->GetActorInfo(*Target);
 			if (Info && Info->HasKnownStimulusOfSense(UAISense_Sight::GetSenseID<UAISense_Sight>()))
