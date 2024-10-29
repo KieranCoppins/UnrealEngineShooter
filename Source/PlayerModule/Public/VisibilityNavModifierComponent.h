@@ -24,4 +24,8 @@ class PLAYERMODULE_API UVisibilityNavModifierComponent : public UNavModifierComp
 
 	virtual void CalculateBounds() const override;
 	virtual void GetNavigationData(FNavigationRelevantData& Data) const override;
+	virtual void BeginPlay() override;
+
+	UFUNCTION()
+	void OnPossessedPawnChanged(APawn* NewPawn);
 };

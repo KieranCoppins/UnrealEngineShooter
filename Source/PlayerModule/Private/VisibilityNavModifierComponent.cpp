@@ -263,3 +263,19 @@ void UVisibilityNavModifierComponent::GetNavigationData(FNavigationRelevantData&
 		PreviousNearHit = EndNearHit;
 	}
 }
+
+void UVisibilityNavModifierComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	ABasePlayerController* const OwningController = Cast<ABasePlayerController>(GetOwner());
+	check(OwningController);
+
+	OwningController->GetOnNewPawnNotifier().AddUFunction(this, "OnPossessedPawnChanged");
+}
+
+void UVisibilityNavModifierComponent::OnPossessedPawnChanged(APawn* NewPawn)
+{
+	// If the controller is no longer possessing a pawn, we should not be relevant
+	SetNavigationRelevancy(NewPawn != nullptr && NewPawn->IsValidLowLevel());
+}
