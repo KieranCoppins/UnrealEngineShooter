@@ -350,6 +350,21 @@ ANavZone* ANpcManager::GetNpcAssignedZone(ABaseNpcController& Controller) const
 	return nullptr;
 }
 
+TArray<ABaseNpcController*> ANpcManager::GetUnassignedNpcs() const
+{
+	TArray<ABaseNpcController*> UnassignedNpcs;
+
+	for (auto& Npc : NpcControllers)
+	{
+		if (Npc.Value.Zone == nullptr)
+		{
+			UnassignedNpcs.Add(Npc.Key);
+		}
+	}
+
+	return UnassignedNpcs;
+}
+
 void ANpcManager::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
