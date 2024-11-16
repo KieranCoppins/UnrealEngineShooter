@@ -117,7 +117,7 @@ public:
 	TArray<ABaseNpcController*> GetNpcsInZone(ANavZone& Zone) const;
 	void						AssignNpcToZone(ABaseNpcController& Controller, ANavZone& Zone);
 	ANavZone*					GetZoneForNpc(ABaseNpcController& Controller) const;
-	ANavZone*					GetNpcAssignedZone(ABaseNpcController& Controller) const;
+	ANavZone*					GetNpcAssignedZone(const ABaseNpcController& Controller) const;
 	TArray<ABaseNpcController*> GetUnassignedNpcs() const;
 
 private:

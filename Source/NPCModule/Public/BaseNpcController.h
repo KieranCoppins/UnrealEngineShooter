@@ -100,6 +100,11 @@ private:
 
 	virtual UBlackboardData* GetBlackboardAsset() const override;
 
+//////////////////////////////////////////////////////////////////////////
+// IVisualLoggerDebugSnapshotInterface Impl
+#if ENABLE_VISUAL_LOG
+	void GrabDebugSnapshot(FVisualLogEntry* Snapshot) const;
+#endif
 	void SetTarget(AActor* const Actor);
 
 	ABaseCharacter* ControlledCharacter;

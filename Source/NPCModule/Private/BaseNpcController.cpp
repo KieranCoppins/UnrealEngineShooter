@@ -10,6 +10,9 @@
 #include "NavigationSystem.h"
 #include "NavMesh/RecastNavMesh.h"
 #include "Kismet/GameplayStatics.h"
+#include "NavZone.h"
+#include "NPCModule.h"
+#include "Components/BrushComponent.h"
 
 ABaseNpcController::ABaseNpcController()
 {
@@ -347,6 +350,23 @@ UBlackboardData* ABaseNpcController::GetBlackboardAsset() const
 
 	return nullptr;
 }
+
+#if ENABLE_VISUAL_LOG
+void ABaseNpcController::GrabDebugSnapshot(FVisualLogEntry* Snapshot) const
+{
+	IVisualLoggerDebugSnapshotInterface::GrabDebugSnapshot(Snapshot);
+
+	if (ANavZone* AssignedZone = ANpcManager::GetInstance()->GetNpcAssignedZone(*this))
+	{
+		if (ControlledCharacter)
+		{
+			FBox AABB = AssignedZone->GetBounds().GetBox();
+			Snapshot->AddArrow(ControlledCharacter->GetActorLocation(), AssignedZone->GetActorLocation(), "LogNpc", ELogVerbosity::Verbose, FColor::Green);
+			Snapshot->AddBox(AABB, FTransform::Identity.ToMatrixNoScale(), "LogNpc", ELogVerbosity::Verbose, FColor::Green, TEXT("Assigned Zone"));
+		}
+	}
+}
+#endif
 
 void ABaseNpcController::SetTarget(AActor* const Actor)
 {

@@ -341,7 +341,7 @@ ANavZone* ANpcManager::GetZoneForNpc(ABaseNpcController& Controller) const
 	return ClosestZone;
 }
 
-ANavZone* ANpcManager::GetNpcAssignedZone(ABaseNpcController& Controller) const
+ANavZone* ANpcManager::GetNpcAssignedZone(const ABaseNpcController& Controller) const
 {
 	if (NpcControllers.Contains(&Controller))
 	{
