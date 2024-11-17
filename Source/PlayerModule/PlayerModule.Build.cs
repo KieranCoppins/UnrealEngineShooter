@@ -15,10 +15,13 @@ public class PlayerModule : ModuleRules
             "InputCore",
             "EnhancedInput",
             "AIModule",
-            "WeaponsModule",
             "TeamsModule",
             "UtilitiesModule",
             "NavigationSystem"
             });
+
+        PrivateDependencyModuleNames.AddRange(new string[] {
+            "WeaponsModule",
+        });
     }
 }

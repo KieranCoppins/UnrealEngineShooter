@@ -11,10 +11,9 @@
 #include "Perception/AISightTargetInterface.h"
 #include "CombatMode.h"
 
-#include "WeaponBase.h"
-#include "Grenade.h"
 #include "ActorDamageComponent.h"
 #include "CharacterPhysicalAnimComponent.h"
+#include "WeaponEquipperInterface.h"
 
 #include "BaseCharacter.generated.h"
 
@@ -26,9 +25,11 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAimState, bool, IsAiming);
 
 class UInputAction;
 struct FInputActionValue;
+class AWeaponBase;
+class AGrenade;
 
 UCLASS(config = Game)
-class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAgentInterface, public IAISightTargetInterface
+class PLAYERMODULE_API ABaseCharacter : public ACharacter, public IGenericTeamAgentInterface, public IAISightTargetInterface, public IWeaponEquipperInterface
 {
 	GENERATED_BODY()
 
@@ -92,16 +93,21 @@ public:
 	virtual UAISense_Sight::EVisibilityResult CanBeSeenFrom(const FCanBeSeenFromContext& Context, FVector& OutSeenLocation, int32& OutNumberOfLoSChecksPerformed, int32& OutNumberOfAsyncLosCheckRequested, float& OutSightStrength, int32* UserData = nullptr, const FOnPendingVisibilityQueryProcessedDelegate* Delegate = nullptr) override;
 
 	//////////////////////////////////////////////////////////////////////////
-	// UFUNCTIONS
+	// IWeaponEquipperInterface Impl
 
 	UFUNCTION(BlueprintCallable)
-	void PickUpWeapon(AWeaponBase* const Weapon);
+	virtual void PickUpWeapon(AWeaponBase* const Weapon) override;
+
+	virtual bool HasWeaponEquipped(AWeaponBase*& OutWeapon, const AWeaponBase& Weapon) const override;
+
+	//////////////////////////////////////////////////////////////////////////
+	// UFUNCTIONS
 
 	UFUNCTION(BlueprintCallable)
 	void SwapWeapon();
 
 	UFUNCTION(BlueprintCallable, BlueprintPure = false, meta = (ExpandBoolAsExecs = "ReturnValue"))
-	bool TryGetWeaponInSocket(AWeaponBase*& OutWeapon, FName SocketName) const;
+	bool TryGetWeaponInSocket(AWeaponBase*& OutWeapon, const FName SocketName) const;
 
 	UFUNCTION(BlueprintCallable)
 	void SetCombatMode(ECombatMode NewCombatMode);

@@ -14,5 +14,6 @@ public class UEShooter54EditorTarget : TargetRules
         ExtraModuleNames.Add("WeaponsModule");
         ExtraModuleNames.Add("UtilitiesModule");
         ExtraModuleNames.Add("NPCModule");
+        ExtraModuleNames.Add("TeamsModule");
     }
 }

@@ -1,8 +1,7 @@
 #include "WeaponBase.h"
 #include "Engine/DamageEvents.h"
 #include "CollisionChannels.h"
-#include "BaseCharacter.h"
-#include "BasePlayerController.h"
+#include "WeaponEquipperInterface.h"
 
 AWeaponBase::AWeaponBase()
 	: CurrentAmmo(this), CurrentClip(this)
@@ -170,17 +169,17 @@ void AWeaponBase::SetTriggerPulled(const bool Value)
 
 void AWeaponBase::Interact(AActor* const Interactor)
 {
-	if (ABaseCharacter* const Player = Cast<ABaseCharacter>(Interactor))
+	if (IWeaponEquipperInterface* const Equipper = Cast<IWeaponEquipperInterface>(Interactor))
 	{
 		AWeaponBase* EquippedWeapon = nullptr;
-		if (HasWeaponEquipped(EquippedWeapon, Player))
+		if (Equipper->HasWeaponEquipped(EquippedWeapon, *this))
 		{
 			EquippedWeapon->CurrentAmmo = FMath::Clamp<uint8>(EquippedWeapon->CurrentAmmo + WeaponData.ClipSize, 0, WeaponData.MaxAmmo);
 			CurrentAmmo = 0;
 			Super::Interact(Interactor);
 			return;
 		}
-		Player->PickUpWeapon(this);
+		Equipper->PickUpWeapon(this);
 		Super::Interact(Interactor);
 	}
 }
@@ -193,52 +192,29 @@ FVector AWeaponBase::GetInteractableLocation() const
 bool AWeaponBase::IsInteractable(AActor* const Interactor) const
 {
 	bool bCanTakeAmmo = true;
-	if (ABaseCharacter* const Player = Cast<ABaseCharacter>(Interactor))
+	if (IWeaponEquipperInterface* const Equipper = Cast<IWeaponEquipperInterface>(Interactor))
 	{
 		AWeaponBase* EquippedWeapon = nullptr;
-		if (HasWeaponEquipped(EquippedWeapon, Player))
+		if (Equipper->HasWeaponEquipped(EquippedWeapon, *this))
 		{
 			bCanTakeAmmo = EquippedWeapon->CurrentAmmo < EquippedWeapon->WeaponData.MaxAmmo;
 		}
 	}
+
 	return bCanTakeAmmo && GetAttachParentActor() == nullptr && CurrentAmmo > 0;
 }
 
 FName AWeaponBase::GetName(AActor* const Interactor) const
 {
-	if (ABaseCharacter* const Player = Cast<ABaseCharacter>(Interactor))
+	if (IWeaponEquipperInterface* const Equipper = Cast<IWeaponEquipperInterface>(Interactor))
 	{
 		AWeaponBase* EquippedWeapon = nullptr;
-		if (HasWeaponEquipped(EquippedWeapon, Player))
+		if (Equipper->HasWeaponEquipped(EquippedWeapon, *this))
 		{
 			return TEXT("Ammo");
 		}
 	}
 	return WeaponData.Name;
-}
-
-bool AWeaponBase::HasWeaponEquipped(AWeaponBase*& OutWeapon, ABaseCharacter* Character) const
-{
-	if (!Character)
-	{
-		return false;
-	}
-
-	if (Character->TryGetWeaponInSocket(OutWeapon, ABaseCharacter::EquippedWeaponSocket) && OutWeapon->WeaponDataHandle.RowName == WeaponDataHandle.RowName)
-	{
-		return true;
-	}
-	else if (Character->TryGetWeaponInSocket(OutWeapon, ABaseCharacter::PrimaryWeaponSocket) && OutWeapon->WeaponDataHandle.RowName == WeaponDataHandle.RowName)
-	{
-		return true;
-	}
-	else if (Character->TryGetWeaponInSocket(OutWeapon, ABaseCharacter::SecondaryWeaponSocket) && OutWeapon->WeaponDataHandle.RowName == WeaponDataHandle.RowName)
-	{
-		return true;
-	}
-
-	OutWeapon = nullptr;
-	return false;
 }
 
 const FName AWeaponBase::MuzzleSocket = "MUZZLE_SLOT";

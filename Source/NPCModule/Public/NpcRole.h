@@ -11,4 +11,5 @@ enum class ENpcRole : uint8
 	Flanker = 1 << 2,
 	Pusher = 1 << 3,
 	Grenadier = 1 << 4,
+	Aimer = 1 << 5,
 };

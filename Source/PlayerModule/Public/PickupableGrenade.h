@@ -7,10 +7,13 @@
 #include "PickupableGrenade.generated.h"
 
 /**
+ * This interactable actor simply increments the player controller's grenade count.
  *
+ * The very idea of a pickupable grenade is only valid with the player controller. AI's will simply throw a grenade as they do not have a limit on their grenades. On the player does.
+ * Because of this, this will be inside the player module as in reality it is only coupled with the player controller and not the weapon.
  */
 UCLASS()
-class WEAPONSMODULE_API APickupableGrenade : public AInteractableActor
+class PLAYERMODULE_API APickupableGrenade : public AInteractableActor
 {
 	GENERATED_BODY()
 

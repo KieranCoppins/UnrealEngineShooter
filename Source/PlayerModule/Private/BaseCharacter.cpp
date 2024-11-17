@@ -16,6 +16,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "UEShooter54GameState.h"
 
+#include "WeaponBase.h"
+#include "Grenade.h"
+
 //////////////////////////////////////////////////////////////////////////
 // ABaseCharacter
 
@@ -163,6 +166,25 @@ void ABaseCharacter::PickUpWeapon(AWeaponBase* const Weapon)
 	EquipWeapon(*Weapon);
 }
 
+bool ABaseCharacter::HasWeaponEquipped(AWeaponBase*& OutWeapon, const AWeaponBase& Weapon) const
+{
+	if (TryGetWeaponInSocket(OutWeapon, EquippedWeaponSocket) && OutWeapon->GetWeaponData().Name == Weapon.GetWeaponData().Name)
+	{
+		return true;
+	}
+	else if (TryGetWeaponInSocket(OutWeapon, PrimaryWeaponSocket) && OutWeapon->GetWeaponData().Name == Weapon.GetWeaponData().Name)
+	{
+		return true;
+	}
+	else if (TryGetWeaponInSocket(OutWeapon, SecondaryWeaponSocket) && OutWeapon->GetWeaponData().Name == Weapon.GetWeaponData().Name)
+	{
+		return true;
+	}
+
+	OutWeapon = nullptr;
+	return false;
+}
+
 void ABaseCharacter::SwapWeapon()
 {
 	if (AWeaponBase* const HeldWeapon = GetWeaponInSocket(EquippedWeaponSocket))
@@ -187,13 +209,8 @@ void ABaseCharacter::SwapWeapon()
 
 bool ABaseCharacter::TryGetWeaponInSocket(AWeaponBase*& OutWeapon, const FName SocketName) const
 {
-	AWeaponBase* Weapon = GetWeaponInSocket(SocketName);
-	if (Weapon)
-	{
-		OutWeapon = Weapon;
-		return true;
-	}
-	return false;
+	OutWeapon = GetWeaponInSocket(SocketName);
+	return OutWeapon != nullptr;
 }
 
 void ABaseCharacter::SetCombatMode(ECombatMode NewCombatMode)

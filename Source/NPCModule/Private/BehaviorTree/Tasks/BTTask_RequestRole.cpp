@@ -22,18 +22,5 @@ EBTNodeResult::Type UBTTask_RequestRole::ExecuteTask(UBehaviorTreeComponent& Own
 
 FString UBTTask_RequestRole::GetStaticDescription() const
 {
-	FString RoleString = "None";
-	switch (Role)
-	{
-		case ENpcRole::Pusher:
-			RoleString = "Pusher";
-			break;
-		case ENpcRole::Flanker:
-			RoleString = "Flanker";
-			break;
-		case ENpcRole::Shooter:
-			RoleString = "Shooter";
-			break;
-	}
-	return FString::Printf(TEXT("Request %s Role"), *RoleString);
+	return FString::Printf(TEXT("Request %s Role"), *UEnum::GetValueAsString(Role));
 }

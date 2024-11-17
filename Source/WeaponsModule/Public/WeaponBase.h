@@ -102,8 +102,6 @@ public:
 	virtual bool	IsInteractable(AActor* const Interactor) const override;
 	virtual FName	GetName(AActor* const Interactor) const override;
 
-	bool HasWeaponEquipped(AWeaponBase*& OutWeapon, class ABaseCharacter* Character) const;
-
 	//////////////////////////////////////////////////////////////////////////
 	// Events
 
