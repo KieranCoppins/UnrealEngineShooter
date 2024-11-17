@@ -15,6 +15,8 @@ public class NPCModule : ModuleRules
             "AIModule",
             "PlayerModule",
             "TeamsModule",
+            "NavigationSystem",
+            "DeveloperSettings",
         });
 
         PrivateDependencyModuleNames.AddRange(new string[] {

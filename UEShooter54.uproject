@@ -7,56 +7,32 @@
 		{
 			"Name": "UEShooter54",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine"
-			]
+			"LoadingPhase": "Default"
 		},
 		{
 			"Name": "PlayerModule",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine",
-				"NavigationSystem"
-			]
+			"LoadingPhase": "Default"
 		},
 		{
 			"Name": "WeaponsModule",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine",
-				"UtilitiesModule"
-			]
+			"LoadingPhase": "Default"
 		},
 		{
 			"Name": "UtilitiesModule",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine"
-			]
+			"LoadingPhase": "Default"
 		},
 		{
 			"Name": "NPCModule",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine",
-				"AIModule",
-				"DeveloperSettings",
-				"CoreUObject",
-				"NavigationSystem"
-			]
+			"LoadingPhase": "Default"
 		},
 		{
 			"Name": "TeamsModule",
 			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine"
-			]
+			"LoadingPhase": "Default"
 		}
 	],
 	"Plugins": [
