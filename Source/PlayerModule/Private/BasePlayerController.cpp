@@ -259,6 +259,13 @@ void ABasePlayerController::Shoot(const FInputActionValue& Value)
 			{
 				ClientPlayForceFeedback(HeldWeapon->GetWeaponData().ShootFeedback);
 			}
+			else
+			{
+				if (HeldWeapon->GetCurrentClip() <= 0)
+				{
+					PossessedCharacter->Reload();
+				}
+			}
 		}
 	}
 }
