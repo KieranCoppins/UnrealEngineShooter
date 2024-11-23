@@ -596,18 +596,21 @@ bool ABaseCharacter::Reload()
 	{
 		if (UAnimInstance* const AnimInstance = GetAnimInstance())
 		{
-			if (!AnimInstance->Montage_IsPlaying(HeldWeapon->GetWeaponData().ReloadMontage))
+			if (HeldWeapon->GetCurrentClip() < HeldWeapon->GetWeaponData().ClipSize && HeldWeapon->GetCurrentAmmo() > 0)
 			{
-				AnimInstance->Montage_Play(HeldWeapon->GetWeaponData().ReloadMontage);
-
-				USkeletalMeshComponent* const WeaponMesh = HeldWeapon->GetMesh();
-
-				if (ensureAlways(WeaponMesh) && ensureAlways(WeaponMesh->GetAnimInstance()))
+				if (!AnimInstance->Montage_IsPlaying(HeldWeapon->GetWeaponData().ReloadMontage))
 				{
-					WeaponMesh->GetAnimInstance()->Montage_Play(HeldWeapon->GetWeaponData().GunReloadMontage);
-				}
+					AnimInstance->Montage_Play(HeldWeapon->GetWeaponData().ReloadMontage);
 
-				return true;
+					USkeletalMeshComponent* const WeaponMesh = HeldWeapon->GetMesh();
+
+					if (ensureAlways(WeaponMesh) && ensureAlways(WeaponMesh->GetAnimInstance()))
+					{
+						WeaponMesh->GetAnimInstance()->Montage_Play(HeldWeapon->GetWeaponData().GunReloadMontage);
+					}
+
+					return true;
+				}
 			}
 		}
 	}
