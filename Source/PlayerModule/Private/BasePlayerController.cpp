@@ -372,7 +372,7 @@ void ABasePlayerController::AimGrenade(const FInputActionValue& Value)
 		Params.MaxSimTime = 5.f;
 		Params.bTraceWithCollision = true;
 		Params.bTraceWithChannel = true;
-		Params.TraceChannel = ECC_Visibility;
+		Params.TraceChannel = ECC_Environment;
 		Params.ProjectileRadius = 8.f;
 
 		UGameplayStatics::PredictProjectilePath(GetWorld(), Params, GrenadeAimResult);

@@ -1,1 +1,2 @@
 #define ECC_Bullet ECC_GameTraceChannel1
+#define ECC_Environment ECC_GameTraceChannel2
