@@ -20,6 +20,11 @@ public:
 	virtual bool	CalculateRawConditionValue(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) const override;
 	virtual FString GetStaticDescription() const override;
 
+protected:
+	/** The stimulus target actor whose stimulus we want to get the age of. For example, the player */
+	UPROPERTY(EditAnywhere, Category = Blackboard)
+	FBlackboardKeySelector StimulusActorKey;
+
 	UPROPERTY(EditAnywhere, Category = "Sense Age")
 	/** The minimum age the sense should be. Values less than 0 means no limit */
 	float MinAge = 0.0f;
@@ -27,7 +32,4 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Sense Age")
 	/** The maximum age the sense should be. Values less than 0 means no limit */
 	float MaxAge = 0.0f;
-
-	UPROPERTY(EditAnywhere, Category = "Blackboard")
-	FBlackboardKeySelector LastPerceptionComponentSensedKey;
 };

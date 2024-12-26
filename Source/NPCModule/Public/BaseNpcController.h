@@ -8,6 +8,7 @@
 #include "GameTeam.h"
 #include "CrouchState.h"
 #include "Accuracy/NpcAccuracyComponent.h"
+#include "SharedStimulus.h"
 
 #include "BehaviorTree/BlackboardComponent.h"
 #include "BehaviorTree/BlackboardAssetProvider.h"
@@ -34,7 +35,17 @@ public:
 
 	const UNpcAccuracyComponent* GetAccuracyComponent() const { return AccuracyComponent; }
 
+	/**
+	 * Gets this controller's current target.
+	 * This is the last actor that the sight sense has detected.
+	 */
 	AActor* GetTarget() const;
+
+	/**
+	 * Gets the shared stimulus for the given actor from the blackboard.
+	 * Returns nullptr if there is no stimulus for the actor.
+	 */
+	const FSharedStimulus* GetLatestStimulusData(AActor* Actor) const;
 
 	//////////////////////////////////////////////////////////////////////////
 	// Controls
@@ -84,7 +95,7 @@ private:
 	FBlackboardKeySelector EquippedWeaponKey;
 
 	UPROPERTY(EditAnywhere, Category = "NPC|Blackboard")
-	FBlackboardKeySelector LastPerceptionComponentThatSensedKey;
+	FBlackboardKeySelector SharedStimuliKey;
 
 	//////////////////////////////////////////////////////////////////////////
 	// Properties

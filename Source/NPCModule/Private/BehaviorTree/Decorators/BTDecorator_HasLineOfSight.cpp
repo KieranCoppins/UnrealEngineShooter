@@ -6,14 +6,36 @@
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Object.h"
 #include "AIController.h"
 #include "GameFramework/Character.h"
+#include "SharedStimulus.h"
 
 UBTDecorator_HasLineOfSight::UBTDecorator_HasLineOfSight()
 {
-	INIT_DECORATOR_NODE_NOTIFY_FLAGS();
-
 	NodeName = TEXT("Line Of Sight");
-	BlackboardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, BlackboardKey), AActor::StaticClass());
-	BlackboardKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, BlackboardKey));
+	TargetKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, TargetKey), AActor::StaticClass());
+	TargetKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, TargetKey));
+
+	StimulusContainerKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, StimulusContainerKey), USharedStimulusContainer::StaticClass());
+	StimulusTargetKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTDecorator_HasLineOfSight, StimulusTargetKey), AActor::StaticClass());
+}
+
+void UBTDecorator_HasLineOfSight::InitializeFromAsset(UBehaviorTree& Asset)
+{
+	Super::InitializeFromAsset(Asset);
+
+	UBlackboardData* BBAsset = GetBlackboardAsset();
+	if (BBAsset)
+	{
+		TargetKey.ResolveSelectedKey(*BBAsset);
+		StimulusContainerKey.ResolveSelectedKey(*BBAsset);
+		StimulusTargetKey.ResolveSelectedKey(*BBAsset);
+	}
+	else
+	{
+		UE_LOG(LogBehaviorTree, Warning, TEXT("Can't initialize %s due to missing blackboard data."), *GetName());
+		TargetKey.InvalidateResolvedKey();
+		StimulusContainerKey.InvalidateResolvedKey();
+		StimulusTargetKey.InvalidateResolvedKey();
+	}
 }
 
 bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) const
@@ -23,7 +45,12 @@ bool UBTDecorator_HasLineOfSight::CalculateRawConditionValue(UBehaviorTreeCompon
 
 FString UBTDecorator_HasLineOfSight::GetStaticDescription() const
 {
-	return FString::Printf(TEXT("%s line of sight to %s"), IsInversed() ? TEXT("Does not have") : TEXT("Has"), *BlackboardKey.SelectedKeyName.ToString());
+	return FString::Printf(
+		TEXT("%s line of sight to %s%s%s"),
+		IsInversed() ? TEXT("Does not have") : TEXT("Has"),
+		bUseStimulusLocation ? *StimulusTargetKey.SelectedKeyName.ToString() : *TargetKey.SelectedKeyName.ToString(),
+		bUseStimulusLocation ? TEXT(" stimulus.") : TEXT("."),
+		bAbortOnLoSChange ? TEXT("\nAborts child execution if LoS changes.") : TEXT(""));
 }
 
 void UBTDecorator_HasLineOfSight::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
@@ -45,17 +72,19 @@ bool UBTDecorator_HasLineOfSight::HasLineOfSight(UBehaviorTreeComponent& OwnerCo
 	{
 		FVector		  TargetLocation = FVector::ZeroVector;
 		const AActor* TargetActor = nullptr;
-		if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Vector::StaticClass())
+		if (bUseStimulusLocation)
 		{
-			TargetLocation = BlackboardComp->GetValueAsVector(BlackboardKey.SelectedKeyName);
-		}
-		else if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass())
-		{
-			TargetActor = Cast<AActor>(BlackboardComp->GetValueAsObject(BlackboardKey.SelectedKeyName));
-			if (TargetActor)
+			if (USharedStimulusContainer* Container = Cast<USharedStimulusContainer>(BlackboardComp->GetValueAsObject(StimulusContainerKey.SelectedKeyName)))
 			{
-				FRotator Rotation;
-				TargetActor->GetActorEyesViewPoint(TargetLocation, Rotation);
+				if (const FSharedStimulus* Stimulus = Container->GetStimulus(Cast<AActor>(BlackboardComp->GetValueAsObject(StimulusTargetKey.SelectedKeyName))))
+				{
+					TargetLocation = Stimulus->GetLocation();
+					TargetActor = Stimulus->GetStimulusActor();
+				}
+				else
+				{
+					return false;
+				}
 			}
 			else
 			{
@@ -64,7 +93,27 @@ bool UBTDecorator_HasLineOfSight::HasLineOfSight(UBehaviorTreeComponent& OwnerCo
 		}
 		else
 		{
-			return false;
+			if (TargetKey.SelectedKeyType == UBlackboardKeyType_Vector::StaticClass())
+			{
+				TargetLocation = BlackboardComp->GetValueAsVector(TargetKey.SelectedKeyName);
+			}
+			else if (TargetKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass())
+			{
+				TargetActor = Cast<AActor>(BlackboardComp->GetValueAsObject(TargetKey.SelectedKeyName));
+				if (TargetActor)
+				{
+					FRotator Rotation;
+					TargetActor->GetActorEyesViewPoint(TargetLocation, Rotation);
+				}
+				else
+				{
+					return false;
+				}
+			}
+			else
+			{
+				return false;
+			}
 		}
 
 		FHitResult			  HitResult;
@@ -77,14 +126,7 @@ bool UBTDecorator_HasLineOfSight::HasLineOfSight(UBehaviorTreeComponent& OwnerCo
 		if (GetWorld()->LineTraceSingleByChannel(HitResult, OwnerLocation, TargetLocation, ECC_Visibility, CollisionParams))
 		{
 			// If we hit the actor then we should count that as having line of sight
-			if (BlackboardKey.SelectedKeyType == UBlackboardKeyType_Object::StaticClass() && HitResult.GetActor() == TargetActor)
-			{
-				if (HitResult.GetActor() == TargetActor)
-				{
-					return true;
-				}
-			}
-			return false;
+			return HitResult.GetActor() == TargetActor;
 		}
 		return true;
 	}

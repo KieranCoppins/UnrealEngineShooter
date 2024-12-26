@@ -22,7 +22,7 @@ ABaseNpcController::ABaseNpcController()
 
 	EquippedWeaponKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, EquippedWeaponKey), AWeaponBase::StaticClass());
 	EnemyTargetActorKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, EnemyTargetActorKey), AActor::StaticClass());
-	LastPerceptionComponentThatSensedKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, LastPerceptionComponentThatSensedKey), UAIPerceptionComponent::StaticClass());
+	SharedStimuliKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(ABaseNpcController, SharedStimuliKey), USharedStimulusContainer::StaticClass());
 }
 
 void ABaseNpcController::OnPossess(APawn* InPawn)
@@ -52,6 +52,14 @@ void ABaseNpcController::OnPossess(APawn* InPawn)
 	}
 
 	RunBehaviorTree(BehaviourTree);
+
+	if (Blackboard)
+	{
+		if (!Blackboard->GetValueAsObject(SharedStimuliKey.SelectedKeyName))
+		{
+			Blackboard->SetValueAsObject(SharedStimuliKey.SelectedKeyName, NewObject<USharedStimulusContainer>());
+		}
+	}
 }
 
 void ABaseNpcController::OnUnPossess()
@@ -264,6 +272,18 @@ AActor* ABaseNpcController::GetTarget() const
 	return nullptr;
 }
 
+const FSharedStimulus* ABaseNpcController::GetLatestStimulusData(AActor* Actor) const
+{
+	if (Blackboard)
+	{
+		if (USharedStimulusContainer* Container = Cast<USharedStimulusContainer>(Blackboard->GetValueAsObject(SharedStimuliKey.SelectedKeyName)))
+		{
+			return Container->GetStimulus(Actor);
+		}
+	}
+	return nullptr;
+}
+
 void ABaseNpcController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
 	if (!Actor)
@@ -277,8 +297,16 @@ void ABaseNpcController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus St
 		{
 			if (Blackboard)
 			{
-				Blackboard->SetValueAsObject(EnemyTargetActorKey.SelectedKeyName, Actor);
-				Blackboard->SetValueAsObject(LastPerceptionComponentThatSensedKey.SelectedKeyName, PerceptionComponent);
+				if (USharedStimulusContainer* Container = Cast<USharedStimulusContainer>(Blackboard->GetValueAsObject(SharedStimuliKey.SelectedKeyName)))
+				{
+					Container->Add(FSharedStimulus(this, Actor));
+				}
+
+				// If we don't already have a target, set one.
+				if (!GetTarget())
+				{
+					Blackboard->SetValueAsObject(EnemyTargetActorKey.SelectedKeyName, Actor);
+				}
 			}
 		}
 	}
@@ -312,7 +340,12 @@ void ABaseNpcController::OnPossessedPawnMoved()
 		check(NavSys);
 
 		const ARecastNavMesh* RecastNavMesh = Cast<ARecastNavMesh>(NavSys->GetNavDataForProps(NavProperties));
-		check(RecastNavMesh);
+
+		// Sometimes recast nav mesh is null if we exit PIE
+		if (!ensure(RecastNavMesh))
+		{
+			return;
+		}
 
 		NavNodeRef	  NavPoly = RecastNavMesh->FindNearestPoly(ControlledCharacter->GetActorLocation(), NavProperties.GetExtent());
 		uint32		  AreaId = RecastNavMesh->GetPolyAreaID(NavPoly);
