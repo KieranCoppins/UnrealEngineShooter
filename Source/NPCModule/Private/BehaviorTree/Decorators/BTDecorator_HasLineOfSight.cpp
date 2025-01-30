@@ -7,6 +7,7 @@
 #include "AIController.h"
 #include "GameFramework/Character.h"
 #include "SharedStimulus.h"
+#include "BaseCharacter.h"
 
 UBTDecorator_HasLineOfSight::UBTDecorator_HasLineOfSight()
 {
@@ -66,7 +67,7 @@ bool UBTDecorator_HasLineOfSight::HasLineOfSight(UBehaviorTreeComponent& OwnerCo
 	check(OwnerComp.GetAIOwner());
 
 	const UBlackboardComponent* const BlackboardComp = OwnerComp.GetBlackboardComponent();
-	const ACharacter* const			  OwnerActor = Cast<ACharacter>(OwnerComp.GetAIOwner()->GetPawn());
+	const ABaseCharacter* const		  OwnerActor = Cast<ABaseCharacter>(OwnerComp.GetAIOwner()->GetPawn());
 
 	if (ensureAlways(BlackboardComp) && ensureAlways(OwnerActor))
 	{
@@ -120,8 +121,9 @@ bool UBTDecorator_HasLineOfSight::HasLineOfSight(UBehaviorTreeComponent& OwnerCo
 		FCollisionQueryParams CollisionParams = FCollisionQueryParams::DefaultQueryParam;
 		CollisionParams.AddIgnoredActor(OwnerActor);
 
-		FVector OwnerLocation = OwnerActor->GetActorLocation();
-		OwnerLocation.Z += OwnerActor->GetDefaultHalfHeight() / 2.f;
+		FVector OwnerLocation = OwnerActor->GetAimLocation();
+
+		// DrawDebugLine(GetWorld(), OwnerLocation, TargetLocation, FColor::Green, false, 1.f, 0, 1.f);
 
 		if (GetWorld()->LineTraceSingleByChannel(HitResult, OwnerLocation, TargetLocation, ECC_Visibility, CollisionParams))
 		{

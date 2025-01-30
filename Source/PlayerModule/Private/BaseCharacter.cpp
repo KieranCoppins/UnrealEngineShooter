@@ -472,6 +472,26 @@ void ABaseCharacter::OnDeath(AActor* const DeathSource)
 	}
 }
 
+FVector ABaseCharacter::GetAimLocation() const
+{
+	FVector AimLocation = GetActorLocation();
+
+	// Our actor location's z offset is our current capsule half height, we need to add the difference to what the half height would be when crouched
+	if (IsCrouching())
+	{
+		AimLocation.Z += -(GetCapsuleComponent()->GetScaledCapsuleHalfHeight()) + (CachedCrouchedHalfHeight + PeakHeight) * 2;
+	}
+	else
+	{
+		AimLocation.Z += GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	}
+
+	// Just knock a touch off the top to bring it down to more chest level
+	AimLocation.Z -= 20.f;
+
+	return AimLocation;
+}
+
 AWeaponBase* ABaseCharacter::GetWeaponInSocket(const FName& SocketName) const
 {
 	TArray<AActor*> AttachedActors;

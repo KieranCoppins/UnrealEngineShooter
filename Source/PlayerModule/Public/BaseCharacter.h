@@ -127,6 +127,8 @@ public:
 	const class UCameraComponent*	   GetFollowCamera() const { return FollowCamera; }
 	const class UActorDamageComponent* GetDamageComponent() const { return DamageComponent; }
 
+	FVector GetAimLocation() const;
+
 	AWeaponBase* GetWeaponInSocket(const FName& SocketName) const;
 	const FName& GetSocketNameForWeapon(const AWeaponBase& Weapon) const;
 
