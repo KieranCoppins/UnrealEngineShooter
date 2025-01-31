@@ -231,13 +231,6 @@ const bool ABaseCharacter::IsInCombat() const
 	return false;
 }
 
-const bool ABaseCharacter::IsSprinting() const
-{
-	check(GetCharacterMovement());
-
-	return GetCharacterMovement()->MaxWalkSpeed == GetRunSpeed();
-}
-
 const bool ABaseCharacter::IsCrouching() const
 {
 	check(GetCharacterMovement());
@@ -259,7 +252,7 @@ void ABaseCharacter::BeginPlay()
 
 	if (AUEShooter54GameState* const GameState = Cast<AUEShooter54GameState>(UGameplayStatics::GetGameState(GetWorld())))
 	{
-		GameState->OnCombatModeChanged.AddDynamic(this, &ABaseCharacter::UpdateMovementSpeed);
+		GameState->OnCombatModeChanged.AddDynamic(this, &ABaseCharacter::OnCombatModeChanged);
 	}
 
 	FActorSpawnParameters WeaponSpawnParams;
@@ -416,13 +409,9 @@ void ABaseCharacter::AttachWeaponToSocket(AWeaponBase& Weapon, const FName& Sock
 	Weapon.OnWeaponAttached.Broadcast();
 }
 
-void ABaseCharacter::UpdateMovementSpeed(ECombatMode NewCombatMode)
+void ABaseCharacter::OnCombatModeChanged(ECombatMode NewCombatMode)
 {
-	if (UCharacterMovementComponent* const MovementComponent = GetCharacterMovement())
-	{
-		MovementComponent->MaxWalkSpeed = GetWalkSpeed();
-		MovementComponent->MaxWalkSpeedCrouched = CrouchWalkSpeed;
-	}
+	UpdateMovementSpeed();
 }
 
 void ABaseCharacter::OnHealthChanged()
@@ -445,6 +434,24 @@ float ABaseCharacter::GetRunSpeed() const
 float ABaseCharacter::GetWalkSpeed() const
 {
 	return IsInCombat() ? CombatWalkSpeed : BaseWalkSpeed;
+}
+
+void ABaseCharacter::UpdateMovementSpeed()
+{
+	check(GetCharacterMovement());
+
+	if (bIsAiming)
+	{
+		GetCharacterMovement()->MaxWalkSpeed = AimingWalkSpeed;
+	}
+	else if (bIsSprinting)
+	{
+		GetCharacterMovement()->MaxWalkSpeed = GetRunSpeed();
+	}
+	else
+	{
+		GetCharacterMovement()->MaxWalkSpeed = GetWalkSpeed();
+	}
 }
 
 void ABaseCharacter::OnDeath(AActor* const DeathSource)
@@ -550,11 +557,11 @@ void ABaseCharacter::Aim(const bool bAim)
 	{
 		bIsAiming = bAim;
 		OnAimStateChanged.Broadcast(bIsAiming);
+		UpdateMovementSpeed();
 
 		if (bIsAiming)
 		{
 			DesiredSpringArmLength = AimingSpringArmLength;
-			GetCharacterMovement()->MaxWalkSpeed = AimingWalkSpeed;
 
 			if (IsCrouching())
 			{
@@ -573,7 +580,7 @@ void ABaseCharacter::Aim(const bool bAim)
 		else
 		{
 			DesiredSpringArmLength = DefaultSpringArmLength;
-			GetCharacterMovement()->MaxWalkSpeed = GetWalkSpeed();
+
 			GetCharacterMovement()->SetCrouchedHalfHeight(CachedCrouchedHalfHeight);
 
 			if (IsCrouching())
@@ -640,11 +647,8 @@ bool ABaseCharacter::Reload()
 
 void ABaseCharacter::Sprint(const bool StartSprint)
 {
-	if (UCharacterMovementComponent* const MovementComponent = GetCharacterMovement())
-	{
-		MovementComponent->MaxWalkSpeed = StartSprint ? GetRunSpeed() : GetWalkSpeed();
-		MovementComponent->MaxWalkSpeedCrouched = StartSprint ? CrouchRunSpeed : CrouchWalkSpeed;
-	}
+	bIsSprinting = StartSprint;
+	UpdateMovementSpeed();
 }
 
 void ABaseCharacter::SwapShoulder()

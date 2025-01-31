@@ -119,8 +119,8 @@ public:
 	const bool IsInCombat() const;
 
 	const bool IsAiming() const { return bIsAiming; }
-	const bool IsSprinting() const;
 	const bool IsShoulderSwapped() const { return bInvertShoulder; }
+	const bool IsSprinting() const { return bIsSprinting; }
 	const bool IsCrouching() const;
 
 	const class USpringArmComponent*   GetCameraBoom() const { return CameraBoom; }
@@ -247,7 +247,7 @@ protected:
 
 private:
 	UFUNCTION()
-	void UpdateMovementSpeed(ECombatMode NewCombatMode);
+	void OnCombatModeChanged(ECombatMode NewCombatMode);
 
 	UFUNCTION()
 	void OnHealthChanged();
@@ -257,6 +257,9 @@ private:
 
 	float GetRunSpeed() const;
 	float GetWalkSpeed() const;
+	void  UpdateMovementSpeed();
+
+	bool bIsSprinting = false;
 
 	void OnDeath(AActor* const DeathSource);
 
